@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/copilot-api/:path*",
+      "destination": "https://finahead.onrender.com/copilot-api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
