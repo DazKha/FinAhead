@@ -11,6 +11,7 @@ test("hero fixture derives baseline and stress safe-to-spend from 90-day ledger"
 test("purchase simulation uses dated purchase and does not mutate financial ledger",()=>{
  const h=household(),before=h.entries.length,sim=simulateDecision(h,{description:"Giày chạy bộ",amount:800000,day:3});
  assert.equal(sim.baseline.minimumBeforePayday,0);assert.equal(sim.stress.minimumBeforePayday,-240000);assert.equal(h.entries.length,before);
+ assert.equal(sim.alternatives[0].baselineMinimum,240000);assert.equal(sim.alternatives[0].stressMinimum,0);assert.equal(sim.alternatives[1].stressMinimum,560000);
 });
 test("goal plan validates full path and adapts after actual spending and next-day advance",()=>{
  const h=household(),sim=simulateDecision(h,{description:"Giày chạy bộ",amount:800000,day:3});h.scenarios[sim.scenario.id]=sim.scenario;
@@ -25,4 +26,13 @@ test("spending comparison returns periods, drivers and transaction evidence",()=
 test("missing history is explicit and does not produce a fabricated zero-spend forecast",()=>{
  const h=household();h.entries=[];const ctx=getFinancialContext(h),f=forecastCashflow(h);
  assert.match(ctx.missing.join(" "),/90 days/);assert.match(ctx.missing.join(" "),/14-day/);assert.ok(Number.isNaN(f.dailyBaseline));assert.ok(Number.isNaN(f.baselineSafeToSpend));
+});
+test("multiple same-day transactions remain daily averages rather than transaction averages",()=>{
+ const h=household();h.clock=1;h.entries.push({id:"same1",day:0,amount:50000,category:"Ăn uống"},{id:"same2",day:0,amount:50000,category:"Di chuyển"});
+ const d14=h.entries.filter(e=>e.day>=-13&&e.day<1).reduce((n,e)=>n+e.amount,0)/14,d28=h.entries.filter(e=>e.day>=-27&&e.day<1).reduce((n,e)=>n+e.amount,0)/28;
+ assert.equal(forecastCashflow(h).dailyBaseline,Math.round(d14*.6+d28*.4));
+});
+test("current-day expenses replace the forecast remainder instead of being charged twice",()=>{
+ const h=household();h.entries.push({id:"today-a",day:0,amount:50000,category:"Ăn uống"},{id:"today-b",day:0,amount:50000,category:"Di chuyển"});
+ const f=forecastCashflow(h);assert.equal(f.baselineSafeToSpend,475000);assert.equal(f.stressSafeToSpend,255000);
 });

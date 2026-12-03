@@ -1,223 +1,39 @@
 import express from "express";
 import { createHash, randomBytes } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { MongoClient } from "mongodb";
-import { analyze, household, Household } from "./engine";
+import { Household, household, getFinancialContext, forecastCashflow, simulateDecision, proposePlan, adaptPlan, validateAmount, Transaction } from "./engine";
+import { runAgent } from "./agent";
+import { isFrameEnough } from "../app/utils/utils";
+import { parseVietnameseMoney } from "../app/utils/priceConverter";
 
-interface Session extends Household {
-  _id: string;
-  revision: number;
-  expires: Date;
-}
-export const copilot = express.Router();
-let client: MongoClient;
-function storage() {
-  client ??= new MongoClient(process.env.MONGODB_ENDPOINT!, {
-    serverSelectionTimeoutMS: 5000,
-  });
-  return client.db("VSLIM").collection<Session>("CompetitionDemo2026");
-}
-const clients = new Map<string, number>();
-const reset = setInterval(() => clients.clear(), 60000);
-reset.unref();
-copilot.use((req, res, next) => {
-  res.set("Cache-Control", "no-store");
-  const ip = req.ip || "unknown";
-  const count = (clients.get(ip) || 0) + 1;
-  clients.set(ip, count);
-  if (count > 45) return res.sendStatus(429);
-  next();
-});
-copilot.post("/session", async (_req, res) => {
-  const token = randomBytes(32).toString("hex");
-  const sessions = storage();
-  await sessions.createIndex({ expires: 1 }, { expireAfterSeconds: 0 });
-  await sessions.insertOne({
-    ...household(),
-    _id: hash(token),
-    revision: 0,
-    expires: new Date(Date.now() + 86400000),
-  });
-  res.json({ token });
-});
-function hash(s: string) {
-  return createHash("sha256").update(s).digest("hex");
-}
-function view(h: Session) {
-  return {
-    ...analyze(h),
-    revision: h.revision,
-    balance:
-      h.balance -
-      h.entries.filter((e) => e.day === 0).reduce((n, e) => n + e.amount, 0),
-    salary: h.salary,
-    payday: h.payday,
-    bills: h.bills,
-  };
-}
-async function intent(message: string) {
-  if (!process.env.DEEPSEEK_API_KEY) return "purchase";
-  try {
-    const r = await fetch("https://api.deepseek.com/chat/completions", {
-      method: "POST",
-      signal: AbortSignal.timeout(7000),
-      headers: {
-        Authorization: "Bearer " + process.env.DEEPSEEK_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "deepseek-v4-flash",
-        max_tokens: 16,
-        thinking: { type: "disabled" },
-        messages: [
-          {
-            role: "system",
-            content:
-              "Select exactly one financial tool name: purchase for hypothetical purchases, history for past spending, plan for budgeting, forecast for projected balances. Output only the name.",
-          },
-          { role: "user", content: message },
-        ],
-      }),
-    });
-    if (r.ok) return (await r.json()).choices[0].message.content.trim();
-  } catch {
-    /* Direct purchase parsing remains available during provider outages. */
-  }
-  return "purchase";
-}
-function amountFrom(text: string) {
-  const matches = [
-    ...text.matchAll(/(\d+(?:[.,]\d+)*)\s*(triệu|nghìn|ngàn|k|tr\b)?/giu),
-  ];
-  if (matches.length !== 1 || /[-−]/.test(text)) return null;
-  const [, digits, unit] = matches[0];
-  const scale = unit ? (/^(triệu|tr)$/i.test(unit) ? 1000000 : 1000) : 1;
-  const n =
-    scale > 1
-      ? Number(digits.replace(",", ".")) * scale
-      : /^\d{1,3}([.,]\d{3})+$/.test(digits)
-        ? Number(digits.replace(/[.,]/g, ""))
-        : Number(digits);
-  return Number.isSafeInteger(n) && n > 0 && n <= 1e10 ? n : null;
-}
-copilot.use(async (req, res, next) => {
-  const token = req.get("authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
-  if (!token) return res.sendStatus(401);
-  const h = await storage().findOne({
-    _id: hash(token),
-    expires: { $gt: new Date() },
-  });
-  if (!h) return res.sendStatus(401);
-  res.locals.h = h;
-  next();
-});
-copilot.get("/dashboard", (_req, res) => res.json(view(res.locals.h)));
-copilot.post("/ask", async (req, res) => {
-  const h: Session = res.locals.h;
-  const message = req.body?.message;
-  if (typeof message !== "string" || !message.trim() || message.length > 600)
-    return res.sendStatus(400);
-  const tool = await intent(message);
-  const f = analyze(h);
-  if (tool === "history")
-    return res.json({
-      answer:
-        "Chi tiêu 7 ngày gần nhất: " +
-        f.recent +
-        " ₫. 7 ngày trước đó: " +
-        f.previous +
-        " ₫.",
-    });
-  if (tool === "forecast")
-    return res.json({
-      answer: "Số dư thấp nhất dự kiến: " + f.minimum + " ₫.",
-    });
-  if (tool === "plan")
-    return res.json({
-      answer:
-        "Hạn mức đề xuất: " + f.limit + " ₫. Chọn xem kế hoạch để xác nhận.",
-    });
-  const amount = amountFrom(message);
-  if (amount === null)
-    return res.json({
-      answer:
-        "Bạn muốn thử mua món đồ giá bao nhiêu? Nhập một số tiền, ví dụ 250.000 đồng.",
-    });
-  const after = analyze(h, amount);
-  res.json({
-    answer:
-      "Nếu chi " +
-      amount +
-      " ₫ hôm nay, số dư thấp nhất sẽ là " +
-      after.minimum +
-      " ₫ (hiện dự kiến " +
-      f.minimum +
-      " ₫). " +
-      (after.minimum < h.reserve
-        ? "Thấp hơn mức dự phòng."
-        : "Đủ mức dự phòng."),
-  });
-});
-copilot.post("/:action", async (req, res) => {
-  const h: Session = res.locals.h;
-  if (req.body?.revision !== h.revision) return res.sendStatus(409);
-  const f = analyze(h);
-  if (
-    req.params.action === "confirm" &&
-    req.body.confirmed === true &&
-    req.body.limit === f.limit &&
-    !f.shortfall
-  ) {
-    h.plan = { limit: f.limit, start: h.entries.length };
-  } else if (req.params.action === "profile" && !h.plan) {
-    const { balance, reserve, payday, salary, billDay, billAmount } = req.body;
-    const valid = (v: number, min: number, max: number) =>
-      Number.isSafeInteger(v) && v >= min && v <= max;
-    if (
-      ![balance, reserve, billAmount].every((v) => valid(v, 0, 1e10)) ||
-      !valid(salary, 1, 1e10) ||
-      !valid(payday, 1, 60) ||
-      !valid(billDay, 0, payday)
-    )
-      return res.sendStatus(400);
-    const recorded = h.entries
-      .filter((e) => e.day === 0)
-      .reduce((n, e) => n + e.amount, 0);
-    Object.assign(h, {
-      balance: balance + recorded,
-      reserve,
-      payday,
-      salary,
-      bills: [{ day: billDay, amount: billAmount }],
-    });
-  } else if (
-    req.params.action === "pay-bill" &&
-    h.bills[0]?.amount > 0 &&
-    h.entries.length < 1000
-  ) {
-    h.entries.push({
-      day: 0,
-      category: "Hóa đơn",
-      scheduled: true,
-      amount: h.bills[0].amount,
-    });
-    h.bills[0].amount = 0;
-  } else if (
-    req.params.action === "expense" &&
-    Number.isSafeInteger(req.body.amount) &&
-    req.body.amount > 0 &&
-    req.body.amount <= 1e10 &&
-    h.entries.length < 1000
-  ) {
-    h.entries.push({ day: 0, category: "Chi tiêu", amount: req.body.amount });
-  } else return res.sendStatus(400);
-  const previous = h.revision++;
-  const result = await storage().replaceOne(
-    { _id: h._id, revision: previous },
-    h,
-  );
-  if (!result.modifiedCount) return res.sendStatus(409);
-  res.json(view(h));
-});
-copilot.use((err, req, res, next) => {
-  res.status(503).json({ error: "Dịch vụ tạm thời gián đoạn." });
-});
+interface Session extends Household { _id:string; revision:number; expires:Date; adaptation?:ReturnType<typeof adaptPlan>; pendingTransaction?:Record<string,string> }
+export const copilot=express.Router();let client:MongoClient|undefined;
+const hash=(s:string)=>createHash("sha256").update(s).digest("hex");
+const localFile=process.env.FINAHEAD_LOCAL_STORE||path.join("/tmp","finahead-local-sessions.json");
+async function localRead():Promise<Record<string,Session>>{try{return JSON.parse(await fs.readFile(localFile,"utf8"));}catch{return {};}}
+async function localWrite(data:Record<string,Session>){await fs.mkdir(path.dirname(localFile),{recursive:true});const temp=localFile+".tmp";await fs.writeFile(temp,JSON.stringify(data));await fs.rename(temp,localFile);}
+const useMongo=!!process.env.MONGODB_ENDPOINT;
+function collection(){client??=new MongoClient(process.env.MONGODB_ENDPOINT!,{serverSelectionTimeoutMS:4000});return client.db(process.env.FINAHEAD_DB_NAME||"FinAheadLocal").collection<Session>("Sessions");}
+async function put(s:Session,expectedRevision?:number):Promise<boolean>{if(useMongo){const c=collection();if(expectedRevision===undefined){await c.insertOne(s);return true;}const result=await c.replaceOne({_id:s._id,revision:expectedRevision},s);return result.modifiedCount===1;}const all=await localRead(),current=all[s._id];if(expectedRevision===undefined){if(current)return false;}else if(!current||current.revision!==expectedRevision)return false;all[s._id]=s;await localWrite(all);return true;}
+async function get(id:string):Promise<Session|null>{if(useMongo)return await collection().findOne({_id:id,expires:{$gt:new Date()}});const all=await localRead(),s=all[id];return s&&new Date(s.expires)>new Date()?s:null;}
+function view(h:Session){const context=getFinancialContext(h),forecast=forecastCashflow(h);return {...context,...forecast,reserve:h.reserve,salary:h.salary,payday:h.payday,spendingDays:context.spendingDays,revision:h.revision,plan:h.plan||null,adaptation:h.adaptation||null,entries:h.entries.filter(e=>e.day>=h.clock-90),messages:h.conversation,storage:useMongo?"mongo-isolated":"local-isolated"};}
+const clients=new Map<string,number>();const reset=setInterval(()=>clients.clear(),60000);reset.unref();copilot.use((req,res,next)=>{res.set("Cache-Control","no-store");const ip=req.ip||"unknown",n=(clients.get(ip)||0)+1;clients.set(ip,n);if(n>90)return res.sendStatus(429);next();});
+copilot.post("/session",async(_req,res)=>{const token=randomBytes(32).toString("hex"),h={...household(),_id:hash(token),revision:0,expires:new Date(Date.now()+86400000)} as Session;await put(h);res.json({token});});
+copilot.get("/health",(_req,res)=>res.json({status:"ok",provider:process.env.DEEPSEEK_API_KEY?"configured":"degraded",vslim:process.env.VSLIM_PARSE_URL||"https://dazkha-phobert-multi-intent-classifier.hf.space/parse",storage:useMongo?"mongo-isolated":"local-isolated"}));
+copilot.use(async(req,res,next)=>{const token=req.get("authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];if(!token)return res.sendStatus(401);const h=await get(hash(token));if(!h)return res.sendStatus(401);res.locals.h=h;next();});
+copilot.get("/dashboard",(_req,res)=>res.json(view(res.locals.h)));
+copilot.post("/ask",async(req,res)=>{const h:Session=res.locals.h,message=req.body?.message;if(typeof message!=="string"||!message.trim()||message.length>600)return res.sendStatus(400);const result=await runAgent(h,message.trim());if(!await put(h,h.revision))return res.sendStatus(409);res.json(result);});
+copilot.post("/plans/confirm",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const scenario=h.scenarios[String(req.body.scenarioId)];if(!scenario)return res.status(400).json({error:"Tình huống mua không còn trong phiên."});const proposal=proposePlan(h,scenario);if(req.body.confirmed!==true)return res.status(400).json({error:"Cần xác nhận rõ ràng."});h.plan={...proposal.plan,status:"active"};h.adaptation=null;h.revision++;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json(view(h));});
+copilot.post("/plans/adapt",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);if(req.body?.confirmed!==true||!h.adaptation)return res.status(400).json({error:"Cần xác nhận đề xuất điều chỉnh."});if(!h.adaptation.feasible)return res.status(422).json({error:"Kế hoạch không thể đáp ứng mức chi thiết yếu."});h.plan!.dailyAllowance=h.adaptation.proposedAllowance;h.plan!.remainingDays=h.adaptation.remainingDays;h.plan!.revision++;h.adaptation=null;h.revision++;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json(view(h));});
+copilot.post("/clock/advance",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const days=req.body?.days??1;if(!Number.isInteger(days)||days<1||days>30||h.clock+days>h.payday)return res.sendStatus(400);h.clock+=days;h.adaptation=adaptPlan(h)||undefined;h.revision++;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json(view(h));});
+copilot.post("/transactions/record",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const utterance=req.body?.utterance;if(typeof utterance!=="string"||!utterance.trim()||utterance.length>500)return res.sendStatus(400);if(/(nếu|có nên|có ổn|có đủ|định mua|muốn mua|mua .* được không)/i.test(utterance))return res.status(422).json({redirect:"copilot",message:"Đây là tình huống giả định, chưa ghi vào sổ. Hãy hỏi AI Copilot để mô phỏng khoản mua."});
+ let prediction:any;try{const r=await fetch(process.env.VSLIM_PARSE_URL||"https://dazkha-phobert-multi-intent-classifier.hf.space/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({utterance}),signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error(`VSLIM HTTP ${r.status}`);prediction=await r.json();}catch(e){return res.status(502).json({error:"VSLIM inference failed",detail:e instanceof Error?e.message:"Endpoint unavailable",manualEntryAvailable:true});}
+ const intents=Array.isArray(prediction.intents)?prediction.intents:[],entities=Array.isArray(prediction.entities)?prediction.entities:[];if(!intents.includes("add_expense")&&!h.pendingTransaction)return res.status(422).json({prediction,message:"VSLIM did not identify an expense recording. No transaction was added."});const frame:any={intent:"add_expense",...(h.pendingTransaction||{})};for(const e of entities)if(e.intent==="add_expense"){const key=String(e.key).replace(/^target_/,"");frame[key]=e.text;}if(h.pendingTransaction){if(!frame.description&&utterance.length<100)frame.description=utterance;if(!frame.price&&parseVietnameseMoney(utterance)?.priceValue)frame.price=utterance;}if(!isFrameEnough(frame)){h.pendingTransaction=frame;h.revision++;if(!await put(h,h.revision-1))return res.sendStatus(409);return res.status(200).json({prediction,missing:!frame.description?"description":"amount",message:!frame.description?"Bạn muốn ghi khoản chi nào?":"Bạn đã chi bao nhiêu?",added:false,dashboard:view(h)});}h.pendingTransaction=undefined;const parsed=parseVietnameseMoney(String(frame.price||""));const amount=parsed?.priceValue;if(!validateAmount(amount))return res.status(422).json({prediction,error:"VSLIM returned an invalid amount; no transaction was added."});
+ const day=/hôm qua/i.test(String(frame.date||""))?h.clock-1:h.clock;const entry:Transaction={id:randomBytes(8).toString("hex"),day,amount,category:frame.category||"Chi tiêu",description:String(frame.description),};h.entries.push(entry);h.revision++;if(h.plan)h.adaptation=adaptPlan(h)||undefined;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json({prediction,added:entry,dashboard:view(h)});});
+copilot.post("/transactions/manual",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const {amount,description,category}=req.body;if(!validateAmount(amount)||typeof description!=="string"||description.trim().length<2||description.length>120)return res.sendStatus(400);const entry:Transaction={id:randomBytes(8).toString("hex"),day:h.clock,amount,category:typeof category==="string"?category.slice(0,50):"Chi tiêu",description:description.trim()};h.entries.push(entry);h.revision++;if(h.plan)h.adaptation=adaptPlan(h)||undefined;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json({added:entry,dashboard:view(h),source:"manual alternative"});});
+copilot.get("/transactions",(_req,res)=>{const h:Session=res.locals.h;res.json(h.entries.filter(e=>!e.scheduled&&e.day>=h.clock-90));});
+copilot.get("/statistics",(_req,res)=>{const h:Session=res.locals.h;const categories:Record<string,number>={};for(const e of h.entries.filter(e=>!e.scheduled&&e.day>=h.clock-30))categories[e.category]=(categories[e.category]||0)+e.amount;res.json({days:30,categories,total:Object.values(categories).reduce((a,b)=>a+b,0)});});
+copilot.put("/transactions/:id",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const e=h.entries.find(x=>x.id===req.params.id&&!x.scheduled);if(!e)return res.sendStatus(404);if(req.body.amount!==undefined&&!validateAmount(req.body.amount))return res.sendStatus(400);if(req.body.amount!==undefined)e.amount=req.body.amount;if(req.body.description!==undefined&&typeof req.body.description==="string")e.description=req.body.description.slice(0,120);if(req.body.category!==undefined&&typeof req.body.category==="string")e.category=req.body.category.slice(0,50);h.revision++;if(h.plan)h.adaptation=adaptPlan(h)||undefined;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json(view(h));});
+copilot.delete("/transactions/:id",async(req,res)=>{const h:Session=res.locals.h;if(req.body?.revision!==h.revision)return res.sendStatus(409);const i=h.entries.findIndex(x=>x.id===req.params.id&&!x.scheduled);if(i<0)return res.sendStatus(404);h.entries.splice(i,1);h.revision++;if(h.plan)h.adaptation=adaptPlan(h)||undefined;if(!await put(h,h.revision-1))return res.sendStatus(409);res.json(view(h));});
