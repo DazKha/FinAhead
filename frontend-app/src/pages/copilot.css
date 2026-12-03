@@ -33,3 +33,7 @@
   .tx-actions{gap:3px}
   .tx-actions button{padding:5px 6px}
 }
+@media(min-width:701px){
+  .transaction-layout{align-items:stretch}
+  .transaction-layout>.tx-list{height:auto;min-height:0;max-height:none;align-self:stretch}
+}
