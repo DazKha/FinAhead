@@ -1,0 +1,2610 @@
+{
+  "capturedAt": "2026-12-03T07:37:48.958Z",
+  "environment": "isolated local session store",
+  "model": "deepseek-flash",
+  "vslimEndpoint": "https://dazkha-phobert-multi-intent-classifier.hf.space/parse",
+  "pricing": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "modelName": "deepseek-flash",
+    "period": "peak",
+    "inputCacheMissUsdPerMillion": 0.3,
+    "inputCacheHitUsdPerMillion": 0.006,
+    "outputUsdPerMillion": 1.2,
+    "note": "Cost estimate uses published peak Flash rates and provider-reported cache token counts when available."
+  },
+  "vslim": {
+    "cases": [
+      {
+        "id": 1,
+        "utterance": "Hôm nay ăn bún bò hết 50k.",
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "bún bò",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "50 k",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 1983,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": [
+          {
+            "id": "4c3167619f32f176",
+            "day": 0,
+            "amount": 50000,
+            "category": "Chi tiêu",
+            "description": "bún bò"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 2,
+        "utterance": "Hôm qua đổ xăng 100k.",
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "Hôm qua",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "xăng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "100 k",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 907,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": [
+          {
+            "id": "cbca0161b1994786",
+            "day": -1,
+            "amount": 100000,
+            "category": "Chi tiêu",
+            "description": "xăng"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 3,
+        "utterance": "Sửa tiền điện tháng này thành 800k.",
+        "expectedIntents": [
+          "update_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "update_expense"
+          ],
+          "entities": [
+            {
+              "key": "condition_description",
+              "text": "điện",
+              "intent": "update_expense"
+            },
+            {
+              "key": "condition_date",
+              "text": "tháng này",
+              "intent": "update_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "800 k",
+              "intent": "update_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 965,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": {
+          "status": 200,
+          "effect": {
+            "id": "f5531bcc12394622",
+            "day": 0,
+            "amount": 750000,
+            "category": "Hóa đơn",
+            "description": "Tiền điện tháng này"
+          }
+        },
+        "effects": [
+          {
+            "id": "f5531bcc12394622",
+            "description": "Tiền điện tháng này",
+            "amount": 800000,
+            "category": "Hóa đơn",
+            "day": "2026-12-03"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 4,
+        "utterance": "Xóa khoản trà sữa 35k hôm qua.",
+        "expectedIntents": [
+          "delete_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "delete_expense"
+          ],
+          "entities": [
+            {
+              "key": "condition_description",
+              "text": "trà sữa",
+              "intent": "delete_expense"
+            },
+            {
+              "key": "condition_price",
+              "text": "35 k",
+              "intent": "delete_expense"
+            },
+            {
+              "key": "condition_date",
+              "text": "hôm qua",
+              "intent": "delete_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 1517,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": {
+          "status": 200,
+          "effect": {
+            "id": "e4ff541321b91ca8",
+            "day": -1,
+            "amount": 35000,
+            "category": "Chi tiêu",
+            "description": "trà sữa"
+          }
+        },
+        "effects": [
+          {
+            "id": "e4ff541321b91ca8",
+            "description": "trà sữa",
+            "amount": 35000,
+            "category": "Chi tiêu",
+            "day": "2026-12-02"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 5,
+        "utterance": "Thống kê chi phí ăn uống tuần trước.",
+        "expectedIntents": [
+          "stat_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "stat_expense"
+          ],
+          "entities": [
+            {
+              "key": "condition_description",
+              "text": "ăn uống",
+              "intent": "stat_expense"
+            },
+            {
+              "key": "condition_date",
+              "text": "tuần trước",
+              "intent": "stat_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 797,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": null,
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 6,
+        "utterance": "Hôm nay ăn trưa 45k, uống cà phê 35k, đổ xăng 20k.",
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "ăn trưa",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "45 k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "uống cà phê",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "35 k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "xăng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "20 k",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 729,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": [
+          {
+            "id": "237fe28be4c231d1",
+            "day": 0,
+            "amount": 45000,
+            "category": "Chi tiêu",
+            "description": "ăn trưa"
+          },
+          {
+            "id": "db718150102dbb61",
+            "day": 0,
+            "amount": 35000,
+            "category": "Chi tiêu",
+            "description": "uống cà phê"
+          },
+          {
+            "id": "fb2f0ba76a7080a3",
+            "day": 0,
+            "amount": 20000,
+            "category": "Chi tiêu",
+            "description": "xăng"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 7,
+        "utterance": "Thêm tiền ăn sáng 30k và sửa tiền điện thành 500k.",
+        "expectedIntents": [
+          "add_expense",
+          "update_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense",
+            "update_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_description",
+              "text": "ăn sáng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "30 k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "condition_description",
+              "text": "điện",
+              "intent": "update_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "500 k",
+              "intent": "update_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 641,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": {
+          "status": 200,
+          "effect": {
+            "id": "fe24e97b5fc79fa9",
+            "day": 0,
+            "amount": 750000,
+            "category": "Hóa đơn",
+            "description": "Tiền điện tháng này"
+          }
+        },
+        "effects": [
+          {
+            "id": "018bf3d22cd4d7f2",
+            "day": 0,
+            "amount": 30000,
+            "category": "Chi tiêu",
+            "description": "ăn sáng"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 8,
+        "utterance": "Hôm nay mua đồ hết 1 triệu rưỡi.",
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "đồ",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "1 triệu rưỡi",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 870,
+        "exactIntentMatch": true,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": [
+          {
+            "id": "cf429a416e528e5e",
+            "day": 0,
+            "amount": 1500000,
+            "category": "Chi tiêu",
+            "description": "đồ"
+          }
+        ],
+        "clarificationSteps": [],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 9,
+        "utterance": "Hôm nay mình đi ăn.",
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense",
+            "stat_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "Hôm nay",
+              "intent": "stat_expense"
+            },
+            {
+              "key": "condition_description",
+              "text": "ăn",
+              "intent": "stat_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 2270,
+        "exactIntentMatch": false,
+        "slotCoverage": true,
+        "taskSuccess": true,
+        "setup": null,
+        "effects": [
+          {
+            "id": "d38426457a135273",
+            "day": 0,
+            "amount": 50000,
+            "category": "Chi tiêu",
+            "description": "ăn bún bò"
+          }
+        ],
+        "clarificationSteps": [
+          {
+            "status": 200,
+            "missing": "description",
+            "message": "Bạn muốn ghi khoản chi nào?",
+            "prediction": {
+              "intents": [
+                "add_expense",
+                "stat_expense"
+              ],
+              "entities": [
+                {
+                  "key": "target_date",
+                  "text": "Hôm nay",
+                  "intent": "stat_expense"
+                },
+                {
+                  "key": "condition_description",
+                  "text": "ăn",
+                  "intent": "stat_expense"
+                }
+              ]
+            }
+          },
+          {
+            "status": 200,
+            "missing": "amount",
+            "message": "Bạn đã chi bao nhiêu?",
+            "prediction": {
+              "intents": [
+                "add_expense",
+                "update_expense"
+              ],
+              "entities": [
+                {
+                  "key": "target_description",
+                  "text": "bún bò",
+                  "intent": "update_expense"
+                }
+              ]
+            }
+          },
+          {
+            "status": 200,
+            "added": {
+              "id": "d38426457a135273",
+              "day": 0,
+              "amount": 50000,
+              "category": "Chi tiêu",
+              "description": "ăn bún bò"
+            },
+            "message": null,
+            "prediction": {
+              "intents": [
+                "add_expense"
+              ],
+              "entities": [
+                {
+                  "key": "target_price",
+                  "text": "50 nghìn",
+                  "intent": "add_expense"
+                }
+              ]
+            }
+          }
+        ],
+        "route": {
+          "status": 200,
+          "message": null,
+          "missing": null
+        }
+      },
+      {
+        "id": 10,
+        "utterance": "Nếu cuối tuần mua đôi giày 800k thì có đủ tiền không?",
+        "expectedIntents": [
+          "none"
+        ],
+        "prediction": {
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "target_date",
+              "text": "cuối tuần",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_description",
+              "text": "đôi giày",
+              "intent": "add_expense"
+            },
+            {
+              "key": "target_price",
+              "text": "800 k",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "predictionLatencyMs": 1191,
+        "exactIntentMatch": false,
+        "taskSuccess": true,
+        "ledgerUnchanged": true,
+        "route": {
+          "status": 422,
+          "redirect": "copilot",
+          "message": "Đây là tình huống giả định, chưa ghi vào sổ. Hãy hỏi AI Copilot để mô phỏng, không có giao dịch nào được tạo."
+        }
+      }
+    ],
+    "exactIntentMatches": 8,
+    "slotCoverage": 9,
+    "taskSuccess": 10,
+    "intentAccuracy": 0.8,
+    "slotCoverageRate": 0.9,
+    "taskSuccessRate": 1
+  },
+  "deepseekStructuredNluBaseline": {
+    "provider": "DeepSeek",
+    "model": "deepseek-flash",
+    "providerCallSuccess": true,
+    "latencyMs": 933,
+    "tokenUsage": {
+      "prompt_tokens": 366,
+      "completion_tokens": 696,
+      "total_tokens": 1062,
+      "prompt_cache_hit_tokens": 128,
+      "estimatedCostUsd": 0.00090737
+    },
+    "predictions": [
+      {
+        "id": 1,
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "id": 1,
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "amount",
+              "text": "50k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "category",
+              "text": "bún bò",
+              "intent": "add_expense"
+            },
+            {
+              "key": "date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 2,
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "id": 2,
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "đổ xăng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "amount",
+              "text": "100k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "date",
+              "text": "Hôm qua",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 3,
+        "expectedIntents": [
+          "update_expense"
+        ],
+        "prediction": {
+          "id": 3,
+          "intents": [
+            "update_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "tiền điện",
+              "intent": "update_expense"
+            },
+            {
+              "key": "amount",
+              "text": "800k",
+              "intent": "update_expense"
+            },
+            {
+              "key": "date",
+              "text": "tháng này",
+              "intent": "update_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 4,
+        "expectedIntents": [
+          "delete_expense"
+        ],
+        "prediction": {
+          "id": 4,
+          "intents": [
+            "delete_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "trà sữa",
+              "intent": "delete_expense"
+            },
+            {
+              "key": "amount",
+              "text": "35k",
+              "intent": "delete_expense"
+            },
+            {
+              "key": "date",
+              "text": "hôm qua",
+              "intent": "delete_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 5,
+        "expectedIntents": [
+          "stat_expense"
+        ],
+        "prediction": {
+          "id": 5,
+          "intents": [
+            "stat_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "ăn uống",
+              "intent": "stat_expense"
+            },
+            {
+              "key": "date",
+              "text": "tuần trước",
+              "intent": "stat_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 6,
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "id": 6,
+          "intents": [
+            "add_expense",
+            "add_expense",
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "ăn trưa",
+              "intent": "add_expense"
+            },
+            {
+              "key": "amount",
+              "text": "45k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "category",
+              "text": "cà phê",
+              "intent": "add_expense"
+            },
+            {
+              "key": "amount",
+              "text": "35k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "category",
+              "text": "đổ xăng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "amount",
+              "text": "20k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": false
+      },
+      {
+        "id": 7,
+        "expectedIntents": [
+          "add_expense",
+          "update_expense"
+        ],
+        "prediction": {
+          "id": 7,
+          "intents": [
+            "add_expense",
+            "update_expense"
+          ],
+          "entities": [
+            {
+              "key": "category",
+              "text": "tiền ăn sáng",
+              "intent": "add_expense"
+            },
+            {
+              "key": "amount",
+              "text": "30k",
+              "intent": "add_expense"
+            },
+            {
+              "key": "category",
+              "text": "tiền điện",
+              "intent": "update_expense"
+            },
+            {
+              "key": "amount",
+              "text": "500k",
+              "intent": "update_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 8,
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "id": 8,
+          "intents": [
+            "add_expense"
+          ],
+          "entities": [
+            {
+              "key": "amount",
+              "text": "1 triệu rưỡi",
+              "intent": "add_expense"
+            },
+            {
+              "key": "category",
+              "text": "mua đồ",
+              "intent": "add_expense"
+            },
+            {
+              "key": "date",
+              "text": "Hôm nay",
+              "intent": "add_expense"
+            }
+          ]
+        },
+        "exactIntentMatch": true
+      },
+      {
+        "id": 9,
+        "expectedIntents": [
+          "add_expense"
+        ],
+        "prediction": {
+          "id": 9,
+          "intents": [
+            "none"
+          ],
+          "entities": []
+        },
+        "exactIntentMatch": false
+      },
+      {
+        "id": 10,
+        "expectedIntents": [
+          "none"
+        ],
+        "prediction": {
+          "id": 10,
+          "intents": [
+            "none"
+          ],
+          "entities": []
+        },
+        "exactIntentMatch": true
+      }
+    ],
+    "exactIntentMatches": 8,
+    "providerCallCount": 1,
+    "intentAccuracy": 0.8,
+    "estimatedCostUsd": 0.00090737
+  },
+  "financialAgent": {
+    "provider": "DeepSeek",
+    "model": "deepseek-flash",
+    "cases": [
+      {
+        "id": 1,
+        "utterance": "Tháng này mình tiêu nhiều nhất vào khoản gì?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 2868,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 2456,
+            "completion_tokens": 253,
+            "total_tokens": 2709,
+            "prompt_cache_hit_tokens": 2048,
+            "prompt_cache_miss_tokens": 408
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "analyze_spending",
+            "arguments": {},
+            "output": {
+              "period": {
+                "from": -28,
+                "to": -1
+              },
+              "recent14": 1050000,
+              "prior14": 1050000,
+              "categoryDrivers": [
+                {
+                  "category": "Ăn uống",
+                  "recent": 885000,
+                  "previous": 830000,
+                  "change": 55000,
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "reductionOpportunities": [
+                {
+                  "category": "Ăn uống",
+                  "suggestedReduction": 27500,
+                  "recommendation": "Giảm khoảng 27.500 ₫ cho Ăn uống trong 14 ngày tới.",
+                  "basis": "Half of the increase against the prior 14-day window",
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "evidenceCount": 14,
+              "missingData": false,
+              "missingWindows": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "**Khoản chi lớn nhất: Ăn uống** — chiếm gần như toàn bộ chi tiêu trong 14 ngày gần nhất, và tăng nhẹ so với 14 ngày trước đó.\n\n- Tổng chi 14 ngày gần nhất bằng với 14 ngày trước, nhưng riêng Ăn uống tăng thêm một khoản nhỏ.\n- Các lần chi chủ yếu là bữa ăn đơn lẻ, dao động giữa mức thấp và mức cao lặp lại khá đều.\n\nGợi ý: cắt khoảng một nửa phần tăng của Ăn uống trong 14 ngày tới là mức giảm khả thi (con số cụ thể hiển thị ở thẻ kết quả).\n\nGiả định: dữ liệu chỉ gồm 28 ngày gần nhất, chưa tính hóa đơn cố định."
+        ]
+      },
+      {
+        "id": 2,
+        "utterance": "Vì sao chi phí ăn uống của mình tăng?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 3847,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 2460,
+            "completion_tokens": 380,
+            "total_tokens": 2840,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 1308
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "analyze_spending",
+            "arguments": {},
+            "output": {
+              "period": {
+                "from": -28,
+                "to": -1
+              },
+              "recent14": 1050000,
+              "prior14": 1050000,
+              "categoryDrivers": [
+                {
+                  "category": "Ăn uống",
+                  "recent": 885000,
+                  "previous": 830000,
+                  "change": 55000,
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "reductionOpportunities": [
+                {
+                  "category": "Ăn uống",
+                  "suggestedReduction": 27500,
+                  "recommendation": "Giảm khoảng 27.500 ₫ cho Ăn uống trong 14 ngày tới.",
+                  "basis": "Half of the increase against the prior 14-day window",
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "evidenceCount": 14,
+              "missingData": false,
+              "missingWindows": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "**Chi phí ăn uống tăng nhẹ, chủ yếu do các bữa khoản tiền xuất hiện dày hơn.**\n\n- 14 ngày gần nhất: ăn uống chi nhiều hơn 14 ngày trước đó khoảng khoản tiền, trong khi tổng chi tiêu hai kỳ bằng nhau. Nghĩa là tiền không tăng tổng, chỉ dịch chuyển vào ăn uống.\n- Các khoản ghi nhận là \"Bữa ăn\" dao động giữa hai mức khoản tiền và khoản tiền; kỳ này có nhiều bữa ở mức cao hơn.\n- Gợi ý: giảm khoảng khoản tiền cho ăn uống trong 14 ngày tới (bằng một nửa mức tăng) — ví dụ bớt một bữa mức cao.\n\nGiả định: dữ liệu lấy từ sổ giao dịch 28 ngày, so sánh hai cửa sổ 14 ngày liền kề; chi tiết danh mục nhỏ chưa được phân rã nên chưa xác định được là do giá món tăng hay do ăn ngoài nhiều hơn.\n\nBạn muốn mình dựng kế hoạch giữ mức ăn uống này trong ngân sách tới ngày lĩnh lương không?"
+        ]
+      },
+      {
+        "id": 3,
+        "utterance": "Từ giờ đến ngày nhận lương mình còn có thể tiêu bao nhiêu?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 2438,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 1741,
+            "completion_tokens": 214,
+            "total_tokens": 1955,
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 461
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "forecast_cashflow",
+            "arguments": {},
+            "output": {
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "totalRemainingBudget": 1400000,
+              "days": 12,
+              "missing": []
+            }
+          },
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "Từ nay đến ngày nhận lương (15/12, còn 12 ngày):\n\n- **Mức an toàn để tiêu: khoản tiền** nếu chi tiêu như bình thường.\n- **Kịch bản thắt chặt (phòng rủi ro): khoản tiền.**\n\nGiả định: đã trừ khoản dự trữ bảo vệ khoản tiền và hóa đơn điện nước khoản tiền đến hạn 06/12; thu nhập khoản tiền về đúng 15/12.\n\nNếu muốn, mình có thể chia nhỏ hạn mức này theo từng ngày hoặc xem kế hoạch chi tiết hơn."
+        ]
+      },
+      {
+        "id": 4,
+        "utterance": "Cuối tuần này mua đôi giày 800k có ổn không?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 4217,
+        "providerCalls": [
+          3
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 3092,
+            "completion_tokens": 479,
+            "total_tokens": 3571,
+            "prompt_cache_hit_tokens": 2304,
+            "prompt_cache_miss_tokens": 788
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "forecast_cashflow",
+            "arguments": {},
+            "output": {
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "totalRemainingBudget": 1400000,
+              "days": 12,
+              "missing": []
+            }
+          },
+          {
+            "name": "simulate_decision",
+            "arguments": {
+              "description": "Mua giày 800k cuối tuần",
+              "amount": 800000,
+              "day": 3
+            },
+            "output": {
+              "scenario": {
+                "id": "cbittg26",
+                "description": "Mua giày 800k cuối tuần",
+                "amount": 800000,
+                "day": 3,
+                "baselineMinimum": 0,
+                "stressMinimum": -240000,
+                "createdAt": 1796283495753
+              },
+              "baseline": {
+                "minimumBeforePayday": 0,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "stress": {
+                "minimumBeforePayday": -240000,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 240000
+              },
+              "alternatives": [
+                {
+                  "description": "Giữ dự phòng theo kịch bản cơ sở",
+                  "amount": 500000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 300000,
+                  "stressMinimum": 60000,
+                  "reserveViolation": true,
+                  "shortfall": 0
+                },
+                {
+                  "description": "Giữ dự phòng cả trong kịch bản căng thẳng",
+                  "amount": 260000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 540000,
+                  "stressMinimum": 300000,
+                  "reserveViolation": false,
+                  "shortfall": 0
+                }
+              ],
+              "constraints": {
+                "baselineSafePurchaseAmount": 500000,
+                "stressSafePurchaseAmount": 260000,
+                "reserve": 300000
+              }
+            }
+          }
+        ],
+        "responseTexts": [
+          "**Chưa nên mua ngay ở mức khoản tiền.**\n\n- Số dư hiện tại khoản tiền, tới 15/12 có lương khoản tiền.\n- Đã có hóa đơn điện nước khoản tiềnến hạn 6/12 và vùng dự phòng an toàn khoản tiền.\n- Ngân sách an toàn cho chi tiêu tới ngày lương: khoảng khoản tiền (kịch bản cơ sở) và khoản tiền (kịch bản căng thẳng).\n\nKết quả mô phỏng mua giày khoản tiền vào cuối tuần: vi phạm quỹ dự phòng ngay cả ở kịch bản cơ sở; nếu chi tiêu căng thẳng thì thiếu khoảng khoản tiềnước ngày lương.\n\nPhương án phù hợp hơn:\n- Giữ ngân sách trong mức an toàn căng thẳng: khoảng khoản tiền — vẫn giữ được dự phòng ở cả hai kịch bản.\n- Hoặc mức khoản tiền chỉ an toàn ở kịch bản cơ sở.\n\nGiả định: kịch bản tính tới 15/12, chi tiêu thiết yếu khoảng khoản tiền/ngày và các khoản cố định đã cam kết. Nếu bạn muốn, mình có thể lập kế hoạch mua đôi giày này sau ngày lương."
+        ]
+      },
+      {
+        "id": 5,
+        "utterance": "Nếu mình mua đôi 500k thì sao?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 4142,
+        "providerCalls": [
+          3
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 2930,
+            "completion_tokens": 363,
+            "total_tokens": 3293,
+            "prompt_cache_hit_tokens": 2304,
+            "prompt_cache_miss_tokens": 626
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "get_plan_status",
+            "arguments": {},
+            "output": {
+              "active": null,
+              "adaptation": null
+            }
+          },
+          {
+            "name": "simulate_decision",
+            "arguments": {
+              "description": "Mua đôi giày 500k",
+              "amount": 500000,
+              "day": 0
+            },
+            "output": {
+              "scenario": {
+                "id": "qnucf7z5",
+                "description": "Mua đôi giày 500k",
+                "amount": 500000,
+                "day": 0,
+                "baselineMinimum": 300000,
+                "stressMinimum": 60000,
+                "createdAt": 1796283500279
+              },
+              "baseline": {
+                "minimumBeforePayday": 300000,
+                "safeToSpend": 0,
+                "reserveViolation": false,
+                "shortfall": 0
+              },
+              "stress": {
+                "minimumBeforePayday": 60000,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "alternatives": [
+                {
+                  "description": "Giữ dự phòng cả trong kịch bản căng thẳng",
+                  "amount": 260000,
+                  "day": 0,
+                  "date": "2026-12-03",
+                  "baselineMinimum": 540000,
+                  "stressMinimum": 300000,
+                  "reserveViolation": false,
+                  "shortfall": 0
+                }
+              ],
+              "constraints": {
+                "baselineSafePurchaseAmount": 500000,
+                "stressSafePurchaseAmount": 260000,
+                "reserve": 300000
+              }
+            }
+          }
+        ],
+        "responseTexts": [
+          "Mua ngay đôi đó **vẫn khả thi nhưng sát mức**: theo mô phỏng, sau khi chi, số dư tối thiểu tới ngày lương (15/12) còn rất mỏng ở kịch bản cơ bản, và ở kịch bản căng thẳng sẽ **xâm phạm quỹ dự phòng**. Bạn còn hóa đơn điện nước khoản tiền đến hạn 6/12.\n\nGiả định: chi tiêu ngày thường khoản tiền/ngày (cơ bản) hoặc khoản tiền/ngày (căng thẳng), quỹ dự phòng khoản tiền.\n\nLựa chọn an toàn hơn: chi khoảng khoản tiền cho đôi giày, giữ nguyên quỹ dự phòng trong cả hai kịch bản.\n\nBạn muốn mình lập kế hoạch mua theo hướng nào — mua ngay đôi đó, hay chia nhỏ/giảm ngân sách?"
+        ]
+      },
+      {
+        "id": 6,
+        "utterance": "Mình vẫn muốn mua đôi 800k, lên kế hoạch giúp mình.",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none,none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 6153,
+        "providerCalls": [
+          2,
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 2019,
+            "completion_tokens": 394,
+            "total_tokens": 2413,
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 739
+          },
+          {
+            "prompt_tokens": 2400,
+            "completion_tokens": 233,
+            "total_tokens": 2633,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 1248
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "simulate_decision",
+            "arguments": {
+              "description": "Đôi giày chạy bộ",
+              "amount": 800000,
+              "day": 3
+            },
+            "output": {
+              "scenario": {
+                "id": "pekhxc2c",
+                "description": "Đôi giày chạy bộ",
+                "amount": 800000,
+                "day": 3,
+                "baselineMinimum": 0,
+                "stressMinimum": -240000,
+                "createdAt": 1796283503469
+              },
+              "baseline": {
+                "minimumBeforePayday": 0,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "stress": {
+                "minimumBeforePayday": -240000,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 240000
+              },
+              "alternatives": [
+                {
+                  "description": "Giữ dự phòng theo kịch bản cơ sở",
+                  "amount": 500000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 300000,
+                  "stressMinimum": 60000,
+                  "reserveViolation": true,
+                  "shortfall": 0
+                },
+                {
+                  "description": "Giữ dự phòng cả trong kịch bản căng thẳng",
+                  "amount": 260000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 540000,
+                  "stressMinimum": 300000,
+                  "reserveViolation": false,
+                  "shortfall": 0
+                }
+              ],
+              "constraints": {
+                "baselineSafePurchaseAmount": 500000,
+                "stressSafePurchaseAmount": 260000,
+                "reserve": 300000
+              }
+            }
+          },
+          {
+            "name": "propose_plan",
+            "arguments": {
+              "scenarioId": "pekhxc2c"
+            },
+            "output": {
+              "scenarioId": "pekhxc2c",
+              "plan": {
+                "id": "3o0fzbks",
+                "scenarioId": "pekhxc2c",
+                "title": "Đôi giày chạy bộ · 800.000 ₫",
+                "purchase": {
+                  "description": "Đôi giày chạy bộ",
+                  "amount": 800000,
+                  "day": 3
+                },
+                "dailyAllowance": 50000,
+                "startDay": 0,
+                "remainingDays": 12,
+                "status": "needs_confirmation",
+                "revision": 0
+              },
+              "assumptions": "baseline",
+              "feasible": true
+            }
+          }
+        ],
+        "responseTexts": [
+          "**Chưa nên mua ngay tuần này.**\n\n- Số dư hiện tại: khoản tiền\n- Đến ngày nhận lương 15/12, bạn còn phải trả hóa đơn điện nước khoản tiền (hạn 6/12).\n- Mức an toàn để chi tiêu: khoản tiền (kịch bản cơ sở) và khoản tiền (kịch bản căng thẳng).\n\nMua đôi giày khoản tiền vào cuối tuần này (6/12) sẽ vượt mức an toàn ở cả hai kịch bản và đụng vào quỹ dự phòng khoản tiền — trong kịch bản căng thẳng còn thiếu khoản tiềnước ngày lương.\n\n**Gợi ý:**\n- Giữ mức chi tối đa khoản tiền trong tuần này để an toàn cả kịch bản căng thẳng.\n- Hoặc chờ sau 15/12 (sau khi nhận lương) rồi mua — lúc đó khoản khoản tiền sẽ thoải mái hơn nhiều.\n\nBạn muốn mình lập kế hoạch để dành cho đôi giày này sau ngày lương không?",
+          "**Kế hoạch chi tiêu cho đôi giày chạy bộ (đề xuất, chờ bạn xác nhận):**\n\n- Mức chi tiêu hằng ngày: khoản tiền/ngày\n- Trong 12 ngày tới, tính từ hôm nay\n- Cách làm: chi tiêu hằng ngày chỉ trong khoản tiền, phần để dành dành cho đôi giày — sau đó mua mà không phải đụng vào quỹ dự phòng lớn hơn mức an toàn.\n\n**Giả định:** dựa trên kịch bản cơ sở (baseline), không tính các khoản phát sinh ngoài dự kiến.\n\nBạn xác nhận để mình kích hoạt kế hoạch nhé?"
+        ]
+      },
+      {
+        "id": 7,
+        "utterance": "Nếu mỗi ngày mình giảm 20k tiền cà phê thì sao?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 4257,
+        "providerCalls": [
+          3
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 3642,
+            "completion_tokens": 443,
+            "total_tokens": 4085,
+            "prompt_cache_hit_tokens": 2176,
+            "prompt_cache_miss_tokens": 1466
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "analyze_spending",
+            "arguments": {},
+            "output": {
+              "period": {
+                "from": -28,
+                "to": -1
+              },
+              "recent14": 1050000,
+              "prior14": 1050000,
+              "categoryDrivers": [
+                {
+                  "category": "Ăn uống",
+                  "recent": 885000,
+                  "previous": 830000,
+                  "change": 55000,
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "reductionOpportunities": [
+                {
+                  "category": "Ăn uống",
+                  "suggestedReduction": 27500,
+                  "recommendation": "Giảm khoảng 27.500 ₫ cho Ăn uống trong 14 ngày tới.",
+                  "basis": "Half of the increase against the prior 14-day window",
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "evidenceCount": 14,
+              "missingData": false,
+              "missingWindows": []
+            }
+          },
+          {
+            "name": "forecast_cashflow",
+            "arguments": {},
+            "output": {
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "totalRemainingBudget": 1400000,
+              "days": 12,
+              "missing": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "Đây là bức tranh hiện tại của bạn (dữ liệu thật, không phải ước lượng của tôi):\n\n- Số dư khả dụng: xem thẻ kết quả; đã trừ khoản dự phòng an toàn.\n- Còn 12 ngày tới ngày nhận thu nhập (15/12), hóa đơn điện nước đến hạn 06/12.\n- Chi tiêu 14 ngày gần nhất: bằng đúng 14 ngày trước đó, nhưng Ăn uống tăng nhẹ — mức tăng nằm trong nhóm Ăn uống, không tách riêng được \"cà phê\" vì dữ liệu giao dịch chỉ ghi \"Bữa ăn\".\n- Gợi ý cắt giảm từ hệ thống cho Ăn uống trong 14 ngày tới: xem thẻ kết quả.\n\nVề ý tưởng giảm mỗi ngày: đây là **giả định của bạn**, chưa có trong dữ liệu chi tiêu, nên tôi chưa thể xác nhận bạn đang chi đúng khoản đó mỗi ngày. Nếu muốn, tôi có thể mô phỏng một kịch bản \"giảm chi tiêu hằng ngày\" để xem tác động lên dòng tiền đến 15/12 — bạn cho tôi biết con số cụ thể (hoặc dùng mức gợi ý ở trên) là tôi chạy mô phỏng ngay."
+        ]
+      },
+      {
+        "id": 8,
+        "utterance": "Kế hoạch đó còn khả thi không?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 3098,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 1576,
+            "completion_tokens": 278,
+            "total_tokens": 1854,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 424
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_plan_status",
+            "arguments": {},
+            "output": {
+              "active": null,
+              "adaptation": null
+            }
+          }
+        ],
+        "responseTexts": [
+          "Hiện tại chưa có kế hoạch nào đang hoạt động (và cũng không có đề xuất điều chỉnh nào đang chờ), nên không có gì để đánh giá là còn khả thi hay không.\n\nĐể mình giúp được, bạn cho mình biết:\n- Bạn muốn lập kế hoạch cho món gì, khoản bao nhiêu, dự định mua ngày nào?\n- Hoặc nếu bạn đang nghĩ tới một kế hoạch đã trao đổi ở phiên khác, mô tả lại giúp mình mục tiêu và số tiền.\n\nKhi có thông tin, mình sẽ mô phỏng kịch bản rồi đề xuất kế hoạch gắn với mục tiêu của bạn."
+        ]
+      },
+      {
+        "id": 9,
+        "utterance": "Hôm nay mình lỡ chi quá ngân sách, giờ nên làm gì?",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 4014,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 2735,
+            "completion_tokens": 534,
+            "total_tokens": 3269,
+            "prompt_cache_hit_tokens": 1280,
+            "prompt_cache_miss_tokens": 1455
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "analyze_spending",
+            "arguments": {},
+            "output": {
+              "period": {
+                "from": -28,
+                "to": -1
+              },
+              "recent14": 1050000,
+              "prior14": 1050000,
+              "categoryDrivers": [
+                {
+                  "category": "Ăn uống",
+                  "recent": 885000,
+                  "previous": 830000,
+                  "change": 55000,
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "reductionOpportunities": [
+                {
+                  "category": "Ăn uống",
+                  "suggestedReduction": 27500,
+                  "recommendation": "Giảm khoảng 27.500 ₫ cho Ăn uống trong 14 ngày tới.",
+                  "basis": "Half of the increase against the prior 14-day window",
+                  "evidence": [
+                    {
+                      "id": "fixture--14",
+                      "amount": 55000,
+                      "day": -14,
+                      "date": "2026-11-19",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--13",
+                      "amount": 95000,
+                      "day": -13,
+                      "date": "2026-11-20",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--11",
+                      "amount": 95000,
+                      "day": -11,
+                      "date": "2026-11-22",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--10",
+                      "amount": 55000,
+                      "day": -10,
+                      "date": "2026-11-23",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--9",
+                      "amount": 95000,
+                      "day": -9,
+                      "date": "2026-11-24",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--7",
+                      "amount": 95000,
+                      "day": -7,
+                      "date": "2026-11-26",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--6",
+                      "amount": 55000,
+                      "day": -6,
+                      "date": "2026-11-27",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--5",
+                      "amount": 95000,
+                      "day": -5,
+                      "date": "2026-11-28",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--3",
+                      "amount": 95000,
+                      "day": -3,
+                      "date": "2026-11-30",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--2",
+                      "amount": 55000,
+                      "day": -2,
+                      "date": "2026-12-01",
+                      "description": "Bữa ăn"
+                    },
+                    {
+                      "id": "fixture--1",
+                      "amount": 95000,
+                      "day": -1,
+                      "date": "2026-12-02",
+                      "description": "Bữa ăn"
+                    }
+                  ]
+                }
+              ],
+              "evidenceCount": 14,
+              "missingData": false,
+              "missingWindows": []
+            }
+          },
+          {
+            "name": "forecast_cashflow",
+            "arguments": {},
+            "output": {
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "totalRemainingBudget": 1400000,
+              "days": 12,
+              "missing": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "Đừng lo, bạn vẫn còn dư địa để xoay. Tình hình hiện tại:\n\n**Bức tranh chung**\n- Số dư hiện tại, sau khi giữ lại khoản dự phòng an toàn.\n- Còn 12 ngày tới ngày nhận thu nhập (15/12), và có một hóa đơn điện nước khoản tiền đến hạn ngày 06/12.\n- Ngân sách còn lại cho cả giai đoạn: khoản tiền.\n\n**Mức chi an toàn mỗi ngày**\n- Kịch bản bình thường: khoảng khoản tiền/ngày.\n- Kịch bản thận trọng (nếu chi tiêu căng hơn): khoảng khoản tiền/ngày.\n- Số an toàn để chi tiêu còn lại: khoản tiền (bình thường) hoặc khoản tiền (thận trọng).\n\n**Điểm đáng chú ý**\n- Chi tiêu 14 ngày qua gần như đi ngang so với 14 ngày trước, không có đợt tăng đột biến.\n- Ăn uống là nhóm chi lớn nhất và tăng nhẹ; đây là chỗ dễ điều chỉnh nhất — có thể tiết giảm khoảng khoản tiền trong 14 ngày tới.\n\n**Gợi ý hành động ngay**\n1. Ưu tiên chừa đủ khoản tiền cho hóa đơn ngày 06/khoản tiềnước khi chi bất cứ thứ gì khác.\nkhoản tiềnặt trần chi tiêu khoảng khoản tiền/ngày cho 12 ngày còn lại.\n3. Cắt nhẹ chi ăn uống theo mức trên để t"
+        ]
+      },
+      {
+        "id": 10,
+        "utterance": "Dự báo số dư đến ngày lương.",
+        "providerCallSuccess": true,
+        "fallbackStatus": "none",
+        "taskSuccess": true,
+        "financiallyGrounded": true,
+        "latencyMs": 2745,
+        "providerCalls": [
+          2
+        ],
+        "tokenUsage": [
+          {
+            "prompt_tokens": 1561,
+            "completion_tokens": 200,
+            "total_tokens": 1761,
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 409
+          }
+        ],
+        "toolCalls": [
+          {
+            "name": "forecast_cashflow",
+            "arguments": {},
+            "output": {
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "totalRemainingBudget": 1400000,
+              "days": 12,
+              "missing": []
+            }
+          }
+        ],
+        "responseTexts": [
+          "Dự báo đến ngày lương (12 ngày tới):\n\n- Chi tiêu cơ bản: khoảng khoản tiền/ngày → số dư an toàn có thể chi: khoản tiền\n- Kịch bản căng thẳng (chi cao hơn): khoảng khoản tiền/ngày → số dư an toàn còn: khoản tiền\n- Tổng ngân sách còn lại trong kỳ: khoản tiền\n\nGiả định: không có khoản thu/chi bất thường, dữ liệu chi tiêu 14 ngày gần nhất được dùng làm mức nền. Nếu bạn muốn, tôi có thể kiểm tra món nào đang làm chi tiêu tăng."
+        ]
+      }
+    ],
+    "providerCallsSuccessful": 10,
+    "fallbacks": 0,
+    "taskSuccess": 10,
+    "financiallyGrounded": 10,
+    "providerCallSuccessRate": 1,
+    "noFallbackRate": 1,
+    "taskSuccessRate": 1,
+    "groundedRate": 1,
+    "tokenUsage": {
+      "prompt_tokens": 26612,
+      "completion_tokens": 3771,
+      "total_tokens": 30383,
+      "prompt_cache_hit_tokens": 17280
+    },
+    "providerRequestCount": 25,
+    "estimatedCostUsd": 0.00742847
+  },
+  "liveAssertionsPassed": true,
+  "browserJourney": {
+    "completed": true,
+    "browser": "Chromium headless",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "checks": {
+      "balance": 2500000,
+      "baselineSafeToSpend": 500000,
+      "stressSafeToSpend": 260000,
+      "purchaseAmount": 800000,
+      "baselineMinimumBeforePayday": 0,
+      "stressMinimumBeforePayday": -240000,
+      "confirmedDailyAllowance": 50000,
+      "vslimTransactionsTotal": 100000,
+      "adaptedDailyAllowance": 45454,
+      "remainingDays": 11,
+      "persistenceAfterReload": true
+    },
+    "deepseekTrace": [
+      {
+        "provider": "DeepSeek",
+        "model": "deepseek-flash",
+        "providerCallSuccess": true,
+        "providerCallCount": 3,
+        "fallbackStatus": "none",
+        "latencyMs": 4286,
+        "tokenUsage": {
+          "prompt_tokens": 2973,
+          "completion_tokens": 359,
+          "total_tokens": 3332,
+          "prompt_cache_hit_tokens": 2176,
+          "prompt_cache_miss_tokens": 797
+        },
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "arguments": {},
+            "output": {
+              "balance": 2500000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 12000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 300000,
+              "essentialDaily": 40000,
+              "outstandingObligations": [
+                {
+                  "amount": 800000,
+                  "label": "Hóa đơn điện nước",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 500000,
+              "stressSafeToSpend": 260000,
+              "dailyBaseline": 75000,
+              "dailyStress": 95000,
+              "missingData": []
+            }
+          },
+          {
+            "name": "simulate_decision",
+            "arguments": {
+              "description": "Mua giày chạy bộ",
+              "amount": 800000,
+              "day": 3
+            },
+            "output": {
+              "scenario": {
+                "id": "hpitfegg",
+                "description": "Mua giày chạy bộ",
+                "amount": 800000,
+                "day": 3,
+                "baselineMinimum": 0,
+                "stressMinimum": -240000,
+                "createdAt": 1796283670569
+              },
+              "baseline": {
+                "minimumBeforePayday": 0,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "stress": {
+                "minimumBeforePayday": -240000,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 240000
+              },
+              "alternatives": [
+                {
+                  "description": "Giữ dự phòng theo kịch bản cơ sở",
+                  "amount": 500000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 300000,
+                  "stressMinimum": 60000,
+                  "reserveViolation": true,
+                  "shortfall": 0
+                },
+                {
+                  "description": "Giữ dự phòng cả trong kịch bản căng thẳng",
+                  "amount": 260000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 540000,
+                  "stressMinimum": 300000,
+                  "reserveViolation": false,
+                  "shortfall": 0
+                }
+              ],
+              "constraints": {
+                "baselineSafePurchaseAmount": 500000,
+                "stressSafePurchaseAmount": 260000,
+                "reserve": 300000
+              }
+            }
+          }
+        ]
+      },
+      {
+        "provider": "DeepSeek",
+        "model": "deepseek-flash",
+        "providerCallSuccess": true,
+        "providerCallCount": 2,
+        "fallbackStatus": "none",
+        "latencyMs": 2754,
+        "tokenUsage": {
+          "prompt_tokens": 2307,
+          "completion_tokens": 228,
+          "total_tokens": 2535,
+          "prompt_cache_hit_tokens": 1024,
+          "prompt_cache_miss_tokens": 1283
+        },
+        "toolCalls": [
+          {
+            "name": "propose_plan",
+            "arguments": {
+              "scenarioId": "hpitfegg"
+            },
+            "output": {
+              "scenarioId": "hpitfegg",
+              "plan": {
+                "id": "p80j18w0",
+                "scenarioId": "hpitfegg",
+                "title": "Mua giày chạy bộ · 800.000 ₫",
+                "purchase": {
+                  "description": "Mua giày chạy bộ",
+                  "amount": 800000,
+                  "day": 3
+                },
+                "dailyAllowance": 50000,
+                "startDay": 0,
+                "remainingDays": 12,
+                "status": "needs_confirmation",
+                "revision": 0
+              },
+              "assumptions": "baseline",
+              "feasible": true
+            }
+          }
+        ]
+      }
+    ],
+    "screenshots": [
+      "evaluation/screenshots/hero-01-dashboard-390.png",
+      "evaluation/screenshots/hero-02-proactive-insight.png",
+      "evaluation/screenshots/hero-03-purchase-simulation-card.png",
+      "evaluation/screenshots/hero-04-plan-proposal-card.png",
+      "evaluation/screenshots/hero-05-vslim-ledger.png",
+      "evaluation/screenshots/hero-06-adaptation-proposal-card.png",
+      "evaluation/screenshots/hero-07-persisted-plan-card.png"
+    ]
+  }
+}
