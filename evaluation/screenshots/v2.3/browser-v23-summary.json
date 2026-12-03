@@ -1,0 +1,505 @@
+{
+  "startedAt": "2026-12-03T14:11:52.447Z",
+  "browser": "Chromium",
+  "desktopViewport": "1440x1000",
+  "mobileViewport": "390x844",
+  "traces": [
+    {
+      "kind": "deepseek",
+      "status": 200,
+      "trace": {
+        "provider": "DeepSeek",
+        "model": "deepseek-flash",
+        "providerCallSuccess": true,
+        "providerCallCount": 2,
+        "toolCalls": [
+          {
+            "name": "simulate_decision",
+            "modelArguments": {
+              "description": "Giày chạy bộ",
+              "amount": 800000,
+              "day": 5
+            },
+            "arguments": {
+              "description": "Giày chạy bộ",
+              "amount": 800000,
+              "day": 3
+            },
+            "output": {
+              "scenario": {
+                "id": "8htm8jae",
+                "description": "Giày chạy bộ",
+                "amount": 800000,
+                "day": 3,
+                "baselineMinimum": 227316,
+                "stressMinimum": 102000,
+                "createdAt": 1796307116943
+              },
+              "baseline": {
+                "minimumBeforePayday": 227316,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "stress": {
+                "minimumBeforePayday": 102000,
+                "safeToSpend": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              "alternatives": [
+                {
+                  "description": "Giữ dự phòng theo kịch bản cơ sở",
+                  "amount": 527316,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 500000,
+                  "stressMinimum": 374684,
+                  "reserveViolation": true,
+                  "shortfall": 0
+                },
+                {
+                  "description": "Giữ dự phòng cả trong kịch bản căng thẳng",
+                  "amount": 402000,
+                  "day": 3,
+                  "date": "2026-12-06",
+                  "baselineMinimum": 625316,
+                  "stressMinimum": 500000,
+                  "reserveViolation": false,
+                  "shortfall": 0
+                }
+              ],
+              "constraints": {
+                "baselineSafePurchaseAmount": 527316,
+                "stressSafePurchaseAmount": 402000,
+                "reserve": 500000
+              }
+            }
+          }
+        ],
+        "tokenUsage": {
+          "prompt_tokens": 4078,
+          "completion_tokens": 188,
+          "total_tokens": 4266,
+          "prompt_cache_hit_tokens": 3456,
+          "prompt_cache_miss_tokens": 622
+        },
+        "latencyMs": 2382,
+        "fallbackStatus": "none",
+        "narrativeCandidate": "Mua đôi 800k thì vượt mức an toàn: kịch bản cơ sở chỉ cho mua tối đa 527.316đ và kịch bản căng thẳng 402.000đ trước ngày lương 15/12, nên sẽ chạm quỹ dự phòng 500k. Nếu vẫn muốn, mình lập kế hoạch giữ dự phòng để bạn cân đối — bạn thử nhé?",
+        "narrativeUnmatchedAmounts": [],
+        "semanticValidation": {
+          "valid": true,
+          "requiredTool": "simulate_decision",
+          "selectedTools": [
+            "simulate_decision"
+          ],
+          "warnings": [],
+          "numbersGrounded": true
+        }
+      }
+    },
+    {
+      "kind": "deepseek",
+      "status": 200,
+      "trace": {
+        "provider": "DeepSeek",
+        "model": "deepseek-flash",
+        "providerCallSuccess": true,
+        "providerCallCount": 4,
+        "toolCalls": [
+          {
+            "name": "propose_plan",
+            "modelArguments": {
+              "scenarioId": "8htm8jae"
+            },
+            "arguments": {
+              "scenarioId": "8htm8jae"
+            },
+            "output": {
+              "scenarioId": "8htm8jae",
+              "plan": {
+                "id": "zcpf1ack",
+                "scenarioId": "8htm8jae",
+                "title": "Giày chạy bộ · 800.000 ₫",
+                "purchase": {
+                  "description": "Giày chạy bộ",
+                  "amount": 800000,
+                  "day": 3
+                },
+                "dailyAllowance": 124833,
+                "startDay": 0,
+                "remainingDays": 12,
+                "status": "needs_confirmation",
+                "revision": 0
+              },
+              "assumptions": "baseline",
+              "feasible": true
+            }
+          }
+        ],
+        "tokenUsage": {
+          "prompt_tokens": 9058,
+          "completion_tokens": 446,
+          "total_tokens": 9504,
+          "prompt_cache_hit_tokens": 5888,
+          "prompt_cache_miss_tokens": 3170
+        },
+        "latencyMs": 4693,
+        "fallbackStatus": "none",
+        "narrativeCandidate": "Mình đã lập kế hoạch cho đôi giày 800k, khả thi theo kịch bản cơ sở: sau khi mua, mức chi biến động ước tính khoảng 124.833đ/ngày cho 12 ngày tới, vẫn giữ được quỹ dự phòng 500k. Đây là kế hoạch chờ bạn xác nhận, mình không tự mua hay tạo giao dịch. Bạn xem và xác nhận nếu thấy ổn nhé.",
+        "narrativeUnmatchedAmounts": [
+          500000
+        ],
+        "narrativeCorrectionAttempted": true,
+        "correctedNarrativeCandidate": "Mình đã lập kế hoạch cho đôi giày, khả thi theo kịch bản cơ sở: mức chi biến động mỗi ngày sẽ phải siết lại để vẫn giữ được quỹ dự phòng, và bạn còn dư đôi chút so với mức căng thẳng. Rủi ro chính là những khoản đến hạn trước ngày lương, nên kế hoạch này cần bạn chi tiêu chặt hơn bình thường. Bạn xem thẻ kế hoạch và xác nhận nếu thấy ổn nhé.",
+        "correctedNarrativeUnmatchedAmounts": [],
+        "narrativeCorrectionSucceeded": true,
+        "semanticCorrectionAttempted": true,
+        "semanticWarnings": [
+          "The response mentioned upcoming or outstanding bills without validated obligation evidence."
+        ],
+        "semanticCorrectionCandidate": "Mình đã lập kế hoạch cho đôi giày, khả thi theo kịch bản cơ sở: sau khi mua, mức chi biến động mỗi ngày sẽ phải siết lại nhưng vẫn giữ được quỹ dự phòng. Đây là kế hoạch đang chờ bạn xác nhận, mình không tự mua hay tạo giao dịch. Bạn xem thẻ kế hoạch và xác nhận nếu thấy ổn nhé.",
+        "semanticCorrectionSucceeded": true,
+        "semanticValidation": {
+          "valid": true,
+          "requiredTool": "propose_plan",
+          "selectedTools": [
+            "propose_plan"
+          ],
+          "warnings": [],
+          "numbersGrounded": true
+        }
+      }
+    },
+    {
+      "kind": "vslim",
+      "status": 200,
+      "prediction": {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "ăn trưa",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "65 nghìn",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "uống cà phê",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "55 nghìn",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "ăn tối",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "100 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      "inferenceMs": 668,
+      "assistantText": "Mình đã ghi lại 3 khoản chi, tổng cộng 220.000đ nhé.",
+      "card": {
+        "type": "add",
+        "records": [
+          {
+            "id": "c48efcccc0e2066e",
+            "description": "ăn trưa",
+            "amount": 65000,
+            "category": "Ăn uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          },
+          {
+            "id": "0f693d278ed7bb99",
+            "description": "uống cà phê",
+            "amount": 55000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          },
+          {
+            "id": "fc7899d7646f3887",
+            "description": "ăn tối",
+            "amount": 100000,
+            "category": "Ăn uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "total": 220000
+      },
+      "mutation": {
+        "entryCount": 336,
+        "balance": 3177000
+      }
+    },
+    {
+      "kind": "deepseek",
+      "status": 200,
+      "trace": {
+        "provider": "DeepSeek",
+        "model": "deepseek-flash",
+        "providerCallSuccess": true,
+        "providerCallCount": 2,
+        "toolCalls": [
+          {
+            "name": "get_financial_context",
+            "modelArguments": {},
+            "arguments": {},
+            "output": {
+              "balance": 3177000,
+              "currentDate": "2026-12-03",
+              "clock": 0,
+              "nextIncome": {
+                "day": 12,
+                "date": "2026-12-15",
+                "amount": 11000000
+              },
+              "spendingDays": 12,
+              "protectedReserve": 500000,
+              "essentialDaily": 65000,
+              "outstandingObligations": [
+                {
+                  "amount": 450000,
+                  "label": "Điện nước và wifi phòng trọ",
+                  "dueDate": "2026-12-06",
+                  "overdue": false
+                },
+                {
+                  "amount": 59000,
+                  "label": "Gói nghe nhạc",
+                  "dueDate": "2026-12-08",
+                  "overdue": false
+                },
+                {
+                  "amount": 90000,
+                  "label": "Gói data điện thoại",
+                  "dueDate": "2026-12-10",
+                  "overdue": false
+                }
+              ],
+              "baselineSafeToSpend": 454873,
+              "stressSafeToSpend": 340000,
+              "dailyBaseline": 147557,
+              "dailyStress": 158000,
+              "missingData": [],
+              "persona": {
+                "name": "Nguyễn Minh Anh (hư cấu)",
+                "age": 24,
+                "city": "TP.HCM",
+                "occupation": "Nhân viên văn phòng mới đi làm",
+                "synthetic": true
+              }
+            }
+          }
+        ],
+        "tokenUsage": {
+          "prompt_tokens": 4602,
+          "completion_tokens": 71,
+          "total_tokens": 4673,
+          "prompt_cache_hit_tokens": 2560,
+          "prompt_cache_miss_tokens": 2042
+        },
+        "latencyMs": 1713,
+        "fallbackStatus": "none",
+        "narrativeCandidate": "Số dư hiện tại của bạn là 3.177.000đ, tính đến hôm nay 3/12. Trong đó có 500k là quỹ dự phòng bạn muốn giữ riêng.",
+        "narrativeUnmatchedAmounts": [],
+        "semanticValidation": {
+          "valid": true,
+          "requiredTool": "get_financial_context",
+          "selectedTools": [
+            "get_financial_context"
+          ],
+          "warnings": [],
+          "numbersGrounded": true
+        }
+      }
+    },
+    {
+      "kind": "vslim",
+      "status": 200,
+      "prediction": {
+        "intents": [
+          "search_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "search_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "search_expense"
+          }
+        ]
+      },
+      "inferenceMs": 1010,
+      "assistantText": "Mình tìm được 1 giao dịch phù hợp.",
+      "card": {
+        "type": "search",
+        "count": 1,
+        "records": [
+          {
+            "id": "0f693d278ed7bb99",
+            "description": "uống cà phê",
+            "amount": 55000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ]
+      },
+      "mutation": {
+        "entryCount": 333,
+        "balance": 3177000
+      }
+    },
+    {
+      "kind": "vslim",
+      "status": 200,
+      "prediction": {
+        "intents": [
+          "stat_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "stat_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "stat_expense"
+          }
+        ]
+      },
+      "inferenceMs": 650,
+      "assistantText": "Đây là tổng kết chi tiêu 2026-12-01 – 2026-12-04: 90.000đ qua 2 giao dịch.",
+      "card": {
+        "type": "statistics",
+        "from": -2,
+        "to": 1,
+        "fromDate": "2026-12-01",
+        "toDate": "2026-12-04",
+        "periodLabel": "2026-12-01 – 2026-12-04",
+        "categoryConstraint": "cà phê",
+        "categories": {
+          "Cà phê & đồ uống": {
+            "total": 90000,
+            "count": 2
+          }
+        },
+        "total": 90000,
+        "count": 2
+      },
+      "mutation": {
+        "entryCount": 333,
+        "balance": 3177000
+      }
+    },
+    {
+      "kind": "vslim-mobile",
+      "status": 200,
+      "prediction": {
+        "intents": [
+          "stat_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "chi tiêu",
+            "intent": "stat_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "stat_expense"
+          }
+        ]
+      },
+      "inferenceMs": 537,
+      "assistantText": "Đây là tổng kết chi tiêu 2026-12-01 – 2026-12-03: 2.370.000đ qua 9 giao dịch."
+    }
+  ],
+  "assertions": [
+    "default persona baseline safe-to-spend is 527,316 VND",
+    "default persona opening wallet balance is 3,397,000 VND",
+    "DeepSeek Copilot rendered baseline/stress purchase outcomes 227,316 and 102,000 VND",
+    "confirmed plan proposal is 124,833 VND per day",
+    "actual VSLIM inference added three variable expenses totalling 220,000 VND",
+    "Financial Copilot reads the 3,177,000 VND balance after VSLIM recorded 220,000 VND",
+    "live DeepSeek tool trace confirms it read the shared VSLIM-mutated ledger without fallback",
+    "plan adaptation spans the remaining 11 days",
+    "proposed adapted allowance is 116,181 VND per day",
+    "VSLIM search returned matching ledger rows",
+    "VSLIM category statistics show requested calendar period",
+    "reload retained the in-window ledger rows created by VSLIM (older events may roll out of the 90-day view)",
+    "reload retained VSLIM conversation history",
+    "independent browser context starts with isolated default financial state",
+    "independent browser context cannot see adapted plan",
+    "confirmed reset restored 333 events and cleared plan, clock and both conversations",
+    "generic mobile monthly statistics include all December expense categories",
+    "390px VSLIM assistant has no horizontal overflow"
+  ],
+  "failures": [],
+  "ledgerAfterReload": {
+    "visibleEntries": 333,
+    "recordedAfterReload": [
+      [
+        {
+          "description": "ăn trưa",
+          "amount": 65000,
+          "day": 0
+        }
+      ],
+      [
+        {
+          "description": "uống cà phê",
+          "amount": 55000,
+          "day": 0
+        }
+      ],
+      [
+        {
+          "description": "ăn tối",
+          "amount": 100000,
+          "day": 0
+        }
+      ]
+    ]
+  },
+  "completedAt": "2026-12-03T14:12:18.835Z",
+  "result": "pass"
+}

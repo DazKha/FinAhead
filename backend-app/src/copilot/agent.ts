@@ -72,6 +72,7 @@ export function expectedToolForQuestion(message: string, h: Household): ToolName
     || /(neu|gia su|co nen).*(mua|tieu).*(\d+k|\d+ nghin|\d+ trieu)/.test(text)) return "simulate_decision";
   if (/(du bao|den ngay luong|safe-to-spend|chi an toan|duoc phep chi)/.test(text)) return "forecast_cashflow";
   if (/(ke hoach|muc tieu|plan)/.test(text)) return "get_plan_status";
+  if (/(so du|tai khoan con|con bao nhieu tien|quy du phong|ngay nhan luong|ky luong)/.test(text)) return "get_financial_context";
   return undefined;
 }
 
@@ -275,6 +276,14 @@ export function semanticCheck(user: string, text: string, toolCalls: Array<{ nam
     if (!aliases.some(alias => responseText.includes(alias))) warnings.push("The answer did not identify the leading calendar-month category from the aggregate.");
   }
   if (/tiet kiem/.test(requestText) && /thang/.test(requestText) && period && !Number.isFinite(period.savingsTransfers)) warnings.push("Requested savings transfers are absent from the period result.");
+  if (/hoa don|den han|khoan phai tra|nghia vu tai chinh|bill/.test(responseText)) {
+    const obligationEvidence = toolCalls.some(call => {
+      const output = call.output || {};
+      const rows = output.outstandingObligations || output.upcomingObligations || output.obligations;
+      return Array.isArray(rows) && rows.length > 0;
+    });
+    if (!obligationEvidence) warnings.push("The response mentioned upcoming or outstanding bills without validated obligation evidence.");
+  }
   if (required === "get_spending_period" && period) {
     const toDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(period.toDate || "");
     const monthEnd = toDate ? new Date(Date.UTC(Number(toDate[1]), Number(toDate[2]), 0)).getUTCDate() : 31;
@@ -346,6 +355,7 @@ export async function runAgent(h: Household, user: string): Promise<AgentResult>
     try {
       const context = financialContextSummary(h);
       const scenarioMemory = Object.values(h.scenarios).map(s => ({ id: s.id, description: s.description, amount: s.amount, day: s.day }));
+      const requiredTool = reusePriorScenario && refersToPriorPurchasePlan(user) ? "propose_plan" : expectedToolForQuestion(user, h);
       const messages: any[] = [
         { role: "system", content: `${personaPrompt} Persona và tóm tắt gọn của phiên hiện tại: ${JSON.stringify(context)}. Tình huống gần đây trong phiên: ${JSON.stringify(scenarioMemory)}.` },
         ...h.conversation.slice(-8).map(message => ({ role: message.role, content: message.text })),
@@ -359,7 +369,7 @@ export async function runAgent(h: Household, user: string): Promise<AgentResult>
           method: "POST",
           signal: AbortSignal.timeout(12_000),
           headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: trace.model, max_tokens: 380, thinking: { type: "disabled" }, tools: definitions, tool_choice: reusePriorScenario && turn === 0 ? { type: "function", function: { name: "propose_plan" } } : "auto", messages }),
+          body: JSON.stringify({ model: trace.model, max_tokens: 380, thinking: { type: "disabled" }, tools: definitions, tool_choice: turn === 0 && requiredTool ? { type: "function", function: { name: requiredTool } } : "auto", messages }),
         });
         if (!response.ok) throw new Error(`DeepSeek HTTP ${response.status}`);
         const data: any = await response.json();

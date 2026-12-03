@@ -1,0 +1,119 @@
+{
+  "result": "pass",
+  "browser": "Chromium",
+  "viewport": "1440x1000",
+  "userRequest": "Hôm nay ăn sáng 30 nghìn và tìm giao dịch cà phê tháng này",
+  "actualInference": {
+    "status": 200,
+    "provider": "VSLIM /parse",
+    "prediction": {
+      "intents": [
+        "add_expense",
+        "search_expense"
+      ],
+      "entities": [
+        {
+          "key": "target_date",
+          "text": "Hôm nay",
+          "intent": "add_expense"
+        },
+        {
+          "key": "target_description",
+          "text": "ăn sáng",
+          "intent": "add_expense"
+        },
+        {
+          "key": "target_price",
+          "text": "30 nghìn",
+          "intent": "add_expense"
+        },
+        {
+          "key": "condition_description",
+          "text": "cà phê",
+          "intent": "search_expense"
+        },
+        {
+          "key": "condition_date",
+          "text": "tháng này",
+          "intent": "search_expense"
+        }
+      ]
+    },
+    "inferenceMs": 1320,
+    "seedInferenceMs": 996
+  },
+  "actualOperations": [
+    {
+      "intent": "add_expense",
+      "records": [
+        {
+          "id": "0ac920187967c42a",
+          "description": "ăn sáng",
+          "amount": 30000,
+          "category": "Ăn uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        }
+      ]
+    },
+    {
+      "intent": "search_expense",
+      "records": [
+        {
+          "id": "00c38b4b971e4f6e",
+          "description": "cà phê",
+          "amount": 35000,
+          "category": "Cà phê & đồ uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        }
+      ]
+    }
+  ],
+  "assistantText": "Mình đã xử lý từng phần: đã ghi 1 khoản, tổng 30.000đ; tìm thấy 1 giao dịch phù hợp.",
+  "structuredCard": {
+    "type": "multi-intent",
+    "operations": [
+      {
+        "type": "add",
+        "records": [
+          {
+            "id": "0ac920187967c42a",
+            "description": "ăn sáng",
+            "amount": 30000,
+            "category": "Ăn uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "total": 30000
+      },
+      {
+        "type": "search",
+        "count": 1,
+        "records": [
+          {
+            "id": "00c38b4b971e4f6e",
+            "description": "cà phê",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ]
+      }
+    ],
+    "partial": false
+  },
+  "openingBalance": 3397000,
+  "endingBalance": 3332000,
+  "screenshot": "/workspace/FinAhead/evaluation/screenshots/v2.3/vslim-multi-intent-result.png"
+}

@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { household } = require("../dist/src/copilot/engine");
-const { inferPurchaseDay, refersToPriorPurchasePlan, ungroundedFinancialAmounts, amountFromMessage, semanticCheck } = require("../dist/src/copilot/agent");
+const { inferPurchaseDay, refersToPriorPurchasePlan, ungroundedFinancialAmounts, amountFromMessage, semanticCheck, expectedToolForQuestion } = require("../dist/src/copilot/agent");
 
 test("financial agent resolves purchase dates from the user's original request",()=>{
  const h=household();
@@ -18,6 +18,7 @@ test("financial agent resolves purchase dates from the user's original request",
  assert.deepEqual(ungroundedFinancialAmounts("Bạn còn 700k để chi",new Set([500000])),[700000]);
  assert.equal(amountFromMessage("Cuối tuần mua giày 800k"),800000);
  assert.equal(amountFromMessage("Giảm 20k mỗi ngày"),20000);
+ assert.equal(expectedToolForQuestion("Số dư hiện tại của mình là bao nhiêu?",h),"get_financial_context");
 });
 
 test("semantic validation rejects unsupported risk claims and month scope omissions",()=>{
@@ -37,6 +38,8 @@ test("semantic validation rejects unsupported risk claims and month scope omissi
  assert.equal(disclosedMonth.valid,true);
  const inferredDifficulty=semanticCheck("Tháng này mình tiêu nhiều nhất vào khoản gì?","Tính đến ngày 3, nhà ở là khoản cố định khó cắt.",[{name:"get_spending_period",output:{periodType:"current calendar month",toDate:"2026-12-03",topCategory:{category:"Nhà ở",amount:2100000},categories:{"Nhà ở":{classifications:{fixed:2100000}}}}}],true);
  assert.equal(inferredDifficulty.valid,false);
+ const inventedBills=semanticCheck("Tháng này mình tiêu bao nhiêu?","Bạn đã chi nhiều cho nhà ở; sắp tới còn hóa đơn định kỳ đến hạn.",[{name:"get_spending_period",output:{periodType:"current calendar month",toDate:"2026-12-03",totalExpense:2370000}}],true);
+ assert.equal(inventedBills.valid,false);
 
  const dailyLabel=semanticCheck("Nếu mỗi ngày mình giảm 20k tiền cà phê đến ngày lương thì sao?","Giảm giả định 20k/ngày sẽ giúp chi an toàn mỗi ngày tăng.",[{name:"simulate_spending_reduction",output:{amountPerDay:20000,days:12}}],true);
  assert.equal(dailyLabel.valid,false);

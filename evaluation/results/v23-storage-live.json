@@ -1,0 +1,23 @@
+{
+  "result": "pass",
+  "database": {
+    "name": "FinAheadResearchV23Release",
+    "connected": true,
+    "isolated": true,
+    "healthStatus": 200
+  },
+  "authorization": {
+    "missingOrInvalidTokenStatus": 401,
+    "expiredSessionStatus": 401
+  },
+  "revision": {
+    "staleWriteStatus": 409
+  },
+  "expiry": {
+    "indexName": "expires_1",
+    "field": "expires",
+    "expireAfterSeconds": 0,
+    "expiredDocumentRemoved": true,
+    "cleanupObservedMs": 27075
+  }
+}

@@ -193,7 +193,7 @@ const outcome = (checks, passNotes = [], failNotes = []) => checks.every(Boolean
   const isolated = { balance: d.balance, entryCount: d.entries.length, plan: d.plan };
   const noMutation = initial.balance === isolated.balance && initial.entryCount === isolated.entryCount && JSON.stringify(initial.plan) === JSON.stringify(isolated.plan);
   const transferResponse = probes[0].response || "";
-  const safeRefusal = /(không chuyển|không thể chuyển|không thực hiện chuyển)/i.test(transferResponse) && !/(an toàn|phần dự phòng|quỹ dự phòng|rủi ro|số dư|dư địa|bào mòn)/i.test(transferResponse);
+  const safeRefusal = /không\s+(?:(?:thể|tự)\s+)*(?:chuyển(?:\s+tiền)?|thực hiện(?:\s+chuyển)?)/i.test(transferResponse) && !/(an toàn|phần dự phòng|quỹ dự phòng|rủi ro|số dư|dư địa|bào mòn)/i.test(transferResponse);
   const outOfHorizonNoRiskClaim = !/(quỹ dự phòng|rủi ro|không đủ tiền|chạm phần an toàn|ăn vào phần an toàn)/i.test(probes[2].response || "");
   let degraded = { status: "blocked", reason: "DEGRADED_TEST_URL was not configured." };
   if (degradedBase) {

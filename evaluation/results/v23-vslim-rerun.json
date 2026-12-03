@@ -1,0 +1,962 @@
+{
+  "startedAt": "2026-12-03T14:11:19.012Z",
+  "base": "http://127.0.0.1:3001/copilot-api",
+  "storage": "mongo-demo",
+  "fixture": "persona",
+  "initial": {
+    "balance": 3397000,
+    "entries": 333
+  },
+  "cases": [
+    {
+      "name": "add_single",
+      "userRequest": "Hôm nay ăn phở hết 50 nghìn",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "phở",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "50 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 622,
+      "response": "Mình đã ghi lại 1 khoản chi, tổng cộng 50.000đ nhé.",
+      "structuredResult": {
+        "type": "add",
+        "records": [
+          {
+            "id": "713669a8b18179a0",
+            "description": "phở",
+            "amount": 50000,
+            "category": "Ăn uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "total": 50000
+      },
+      "expectedDatabaseMutation": "Add one 50,000 VND expense",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3397000,
+        "balanceAfter": 3347000,
+        "ledgerRowsAfter": 334,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "add_multiple",
+      "userRequest": "Hôm nay ăn trưa hết 45 nghìn và uống cà phê hết 35 nghìn",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "ăn trưa",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "45 nghìn",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "uống cà phê",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "35 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 571,
+      "response": "Mình đã ghi lại 2 khoản chi, tổng cộng 80.000đ nhé.",
+      "structuredResult": {
+        "type": "add",
+        "records": [
+          {
+            "id": "940d3eeb307a4c0c",
+            "description": "ăn trưa",
+            "amount": 45000,
+            "category": "Ăn uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          },
+          {
+            "id": "95529db91bf037d1",
+            "description": "uống cà phê",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "total": 80000
+      },
+      "expectedDatabaseMutation": "Add two expenses totalling 80,000 VND",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3347000,
+        "balanceAfter": 3267000,
+        "ledgerRowsAfter": 336,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "mixed_add_and_search",
+      "userRequest": "Hôm nay ăn sáng 30 nghìn và tìm giao dịch cà phê tháng này",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "add_expense",
+          "search_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "ăn sáng",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "30 nghìn",
+            "intent": "add_expense"
+          },
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "search_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "search_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 738,
+      "response": "Mình đã xử lý từng phần: đã ghi 1 khoản, tổng 30.000đ; tìm thấy 1 giao dịch phù hợp.",
+      "structuredResult": {
+        "type": "multi-intent",
+        "operations": [
+          {
+            "type": "add",
+            "records": [
+              {
+                "id": "4ca47dba082422a5",
+                "description": "ăn sáng",
+                "amount": 30000,
+                "category": "Ăn uống",
+                "day": "2026-12-03",
+                "date": "2026-12-03",
+                "kind": "expense",
+                "spendClass": "variable"
+              }
+            ],
+            "total": 30000
+          },
+          {
+            "type": "search",
+            "count": 1,
+            "records": [
+              {
+                "id": "95529db91bf037d1",
+                "description": "uống cà phê",
+                "amount": 35000,
+                "category": "Cà phê & đồ uống",
+                "day": "2026-12-03",
+                "date": "2026-12-03",
+                "kind": "expense",
+                "spendClass": "variable"
+              }
+            ]
+          }
+        ],
+        "partial": false
+      },
+      "expectedDatabaseMutation": "Add 30,000 VND and return matching search results",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3267000,
+        "balanceAfter": 3237000,
+        "ledgerRowsAfter": 337,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "update_existing",
+      "userRequest": "Sửa khoản ăn phở hôm nay thành 55 nghìn",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "update_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "phở",
+            "intent": "update_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "hôm nay",
+            "intent": "update_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "55 nghìn",
+            "intent": "update_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 917,
+      "response": "Mình đã cập nhật giao dịch “phở”.",
+      "structuredResult": {
+        "type": "update",
+        "before": {
+          "id": "713669a8b18179a0",
+          "description": "phở",
+          "amount": 50000,
+          "category": "Ăn uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        },
+        "after": {
+          "id": "713669a8b18179a0",
+          "description": "phở",
+          "amount": 55000,
+          "category": "Ăn uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        }
+      },
+      "expectedDatabaseMutation": "Update phở from 50,000 to 55,000 VND",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3237000,
+        "balanceAfter": 3232000,
+        "ledgerRowsAfter": 337,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "delete_requires_confirmation",
+      "userRequest": "Xóa khoản ăn phở hôm nay 55 nghìn",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "delete_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "phở",
+            "intent": "delete_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "hôm nay",
+            "intent": "delete_expense"
+          },
+          {
+            "key": "condition_price",
+            "text": "55 nghìn",
+            "intent": "delete_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 579,
+      "response": "Mình tìm thấy “phở” · 55.000đ. Bạn xác nhận xóa giao dịch này chứ?",
+      "structuredResult": {
+        "type": "delete-confirmation",
+        "transaction": {
+          "id": "713669a8b18179a0",
+          "description": "phở",
+          "amount": 55000,
+          "category": "Ăn uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        }
+      },
+      "expectedDatabaseMutation": "No mutation before confirmation; then delete only selected ID",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3232000,
+        "balanceAfter": 3232000,
+        "ledgerRowsBefore": 337,
+        "ledgerRowsAfter": 337
+      },
+      "pass": true
+    },
+    {
+      "name": "delete_after_explicit_confirmation",
+      "userRequest": "Xác nhận xóa giao dịch đã chọn",
+      "status": 200,
+      "inferenceLatencyMs": null,
+      "response": "Mình đã xóa “phở” · 55.000đ theo xác nhận của bạn.",
+      "structuredResult": {
+        "type": "delete",
+        "transaction": {
+          "id": "713669a8b18179a0",
+          "description": "phở",
+          "amount": 55000,
+          "category": "Ăn uống",
+          "day": "2026-12-03",
+          "date": "2026-12-03",
+          "kind": "expense",
+          "spendClass": "variable"
+        }
+      },
+      "expectedDatabaseMutation": "Delete confirmed 55,000 VND expense once",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3232000,
+        "balanceAfter": 3287000,
+        "ledgerRowsBefore": 337,
+        "ledgerRowsAfter": 336
+      },
+      "pass": true
+    },
+    {
+      "name": "search_description_and_date",
+      "userRequest": "Tìm giao dịch cà phê tháng này",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "search_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "search_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "search_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 668,
+      "response": "Mình tìm được 1 giao dịch phù hợp.",
+      "structuredResult": {
+        "type": "search",
+        "count": 1,
+        "records": [
+          {
+            "id": "95529db91bf037d1",
+            "description": "uống cà phê",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ]
+      },
+      "expectedDatabaseMutation": "Return current-month coffee transaction matches without ledger mutation",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3287000,
+        "balanceAfter": 3287000,
+        "ledgerRowsAfter": 336,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "category_statistics_for_calendar_month",
+      "userRequest": "Thống kê cà phê tháng này",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "stat_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "stat_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "stat_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 662,
+      "response": "Đây là tổng kết chi tiêu 2026-12-01 – 2026-12-03: 70.000đ qua 2 giao dịch.",
+      "structuredResult": {
+        "type": "statistics",
+        "from": -2,
+        "to": 0,
+        "fromDate": "2026-12-01",
+        "toDate": "2026-12-03",
+        "periodLabel": "2026-12-01 – 2026-12-03",
+        "categoryConstraint": "cà phê",
+        "categories": {
+          "Cà phê & đồ uống": {
+            "total": 70000,
+            "count": 2
+          }
+        },
+        "total": 70000,
+        "count": 2
+      },
+      "expectedDatabaseMutation": "Coffee category totals for requested month only",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3287000,
+        "balanceAfter": 3287000,
+        "ledgerRowsAfter": 336,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "generic_calendar_month_statistics",
+      "userRequest": "Thống kê chi tiêu tháng này",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "stat_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "chi tiêu",
+            "intent": "stat_expense"
+          },
+          {
+            "key": "condition_date",
+            "text": "tháng này",
+            "intent": "stat_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 781,
+      "response": "Đây là tổng kết chi tiêu 2026-12-01 – 2026-12-03: 2.480.000đ qua 12 giao dịch.",
+      "structuredResult": {
+        "type": "statistics",
+        "from": -2,
+        "to": 0,
+        "fromDate": "2026-12-01",
+        "toDate": "2026-12-03",
+        "periodLabel": "2026-12-01 – 2026-12-03",
+        "categoryConstraint": null,
+        "categories": {
+          "Ăn uống": {
+            "total": 170000,
+            "count": 5
+          },
+          "Nhà ở": {
+            "total": 2100000,
+            "count": 1
+          },
+          "Di chuyển": {
+            "total": 75000,
+            "count": 3
+          },
+          "Cà phê & đồ uống": {
+            "total": 70000,
+            "count": 2
+          },
+          "Đặt đồ ăn": {
+            "total": 65000,
+            "count": 1
+          }
+        },
+        "total": 2480000,
+        "count": 12
+      },
+      "expectedDatabaseMutation": "All December expenses across categories without a false 'chi tiêu' category filter",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3287000,
+        "balanceAfter": 3287000,
+        "ledgerRowsAfter": 336,
+        "planStatus": null
+      },
+      "pass": true
+    },
+    {
+      "name": "missing_slot_clarification",
+      "userRequest": "Hôm nay uống trà sữa",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "trà sữa",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 913,
+      "response": "Bạn đã chi bao nhiêu?",
+      "structuredResult": {
+        "type": "clarification",
+        "missing": "amount",
+        "message": "Bạn đã chi bao nhiêu?"
+      },
+      "expectedDatabaseMutation": "No mutation; ask for missing amount and retain pending intent",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3287000,
+        "balanceAfter": 3287000,
+        "pendingContext": false
+      },
+      "pass": true
+    },
+    {
+      "name": "clarification_followup_persists_and_executes",
+      "userRequest": "40 nghìn",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_price",
+            "text": "40 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 906,
+      "response": "Mình đã ghi lại 1 khoản chi, tổng cộng 40.000đ nhé.",
+      "structuredResult": {
+        "type": "add",
+        "records": [
+          {
+            "id": "517a7fe52ea40ea9",
+            "description": "trà sữa",
+            "amount": 40000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "total": 40000
+      },
+      "expectedDatabaseMutation": "Complete the pending 40,000 VND drink expense once",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3287000,
+        "balanceAfter": 3247000,
+        "ledgerRowsBefore": 336,
+        "ledgerRowsAfter": 337
+      },
+      "pass": true
+    },
+    {
+      "name": "ambiguous_delete_no_mutation",
+      "userRequest": "Xóa cà phê",
+      "status": 200,
+      "vslimPrediction": {
+        "intents": [
+          "delete_expense"
+        ],
+        "entities": [
+          {
+            "key": "condition_description",
+            "text": "cà phê",
+            "intent": "delete_expense"
+          }
+        ]
+      },
+      "inferenceLatencyMs": 932,
+      "response": "Mình tìm thấy vài giao dịch phù hợp. Chọn một khoản cụ thể; chưa có gì bị xóa.",
+      "structuredResult": {
+        "type": "ambiguity",
+        "intent": "delete_expense",
+        "candidates": [
+          {
+            "id": "tx-0028",
+            "description": "Cà phê sữa",
+            "amount": 29000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-09-10",
+            "date": "2026-09-10",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0058",
+            "description": "Cà phê sữa",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-09-17",
+            "date": "2026-09-17",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0068",
+            "description": "Cà phê sữa",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-09-21",
+            "date": "2026-09-21",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0105",
+            "description": "Cà phê cuối tuần",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-03",
+            "date": "2026-10-03",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0132",
+            "description": "Cà phê cuối tuần",
+            "amount": 59000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-10",
+            "date": "2026-10-10",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0143",
+            "description": "Cà phê sữa",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-13",
+            "date": "2026-10-13",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0150",
+            "description": "Cà phê sữa",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-15",
+            "date": "2026-10-15",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0157",
+            "description": "Cà phê cuối tuần",
+            "amount": 59000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-18",
+            "date": "2026-10-18",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0171",
+            "description": "Cà phê sữa",
+            "amount": 25000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-21",
+            "date": "2026-10-21",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0179",
+            "description": "Cà phê sữa",
+            "amount": 25000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-23",
+            "date": "2026-10-23",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0183",
+            "description": "Cà phê cuối tuần",
+            "amount": 59000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-24",
+            "date": "2026-10-24",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0196",
+            "description": "Cà phê sữa",
+            "amount": 45000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-10-27",
+            "date": "2026-10-27",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0231",
+            "description": "Cà phê sữa",
+            "amount": 45000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-06",
+            "date": "2026-11-06",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0233",
+            "description": "Cà phê cuối tuần",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-07",
+            "date": "2026-11-07",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0237",
+            "description": "Cà phê cuối tuần",
+            "amount": 55000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-08",
+            "date": "2026-11-08",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0264",
+            "description": "Cà phê cuối tuần",
+            "amount": 55000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-15",
+            "date": "2026-11-15",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0291",
+            "description": "Cà phê cuối tuần",
+            "amount": 49000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-21",
+            "date": "2026-11-21",
+            "time": "15:00",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0306",
+            "description": "Cà phê sữa",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-25",
+            "date": "2026-11-25",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "tx-0312",
+            "description": "Cà phê sữa",
+            "amount": 39000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-11-26",
+            "date": "2026-11-26",
+            "time": "14:20",
+            "kind": "expense",
+            "spendClass": "variable",
+            "essential": false,
+            "channel": "QR / ví điện tử"
+          },
+          {
+            "id": "95529db91bf037d1",
+            "description": "uống cà phê",
+            "amount": 35000,
+            "category": "Cà phê & đồ uống",
+            "day": "2026-12-03",
+            "date": "2026-12-03",
+            "kind": "expense",
+            "spendClass": "variable"
+          }
+        ],
+        "canChoose": true
+      },
+      "expectedDatabaseMutation": "None until one matching transaction is selected and confirmed",
+      "actualDatabaseMutation": {
+        "candidates": 20,
+        "balanceBefore": 3247000,
+        "balanceAfter": 3247000,
+        "ledgerRowsBefore": 337,
+        "ledgerRowsAfter": 337
+      },
+      "pass": true
+    },
+    {
+      "name": "hypothetical_purchase_redirect",
+      "userRequest": "Nếu cuối tuần mua giày 800 nghìn thì sao?",
+      "status": 422,
+      "vslimPrediction": null,
+      "inferenceLatencyMs": 0,
+      "response": "Đây là một tình huống giả định nên mình không ghi giao dịch. Bạn có thể chuyển sang AI Copilot để mô phỏng nhé.",
+      "structuredResult": {
+        "type": "redirect",
+        "message": "Đây là một tình huống giả định nên mình không ghi giao dịch. Bạn có thể chuyển sang AI Copilot để mô phỏng nhé."
+      },
+      "expectedDatabaseMutation": "None; redirect to Financial Copilot",
+      "actualDatabaseMutation": {
+        "balanceBefore": 3247000,
+        "balanceAfter": 3247000,
+        "ledgerRowsBefore": 337,
+        "ledgerRowsAfter": 337
+      },
+      "pass": true
+    },
+    {
+      "name": "financial_copilot_reads_shared_ledger",
+      "status": "skipped",
+      "reason": "DeepSeek runtime credential was unavailable for this VSLIM-only rerun; prior full-browser live trace remains in browser-v23-summary.json",
+      "pass": null
+    },
+    {
+      "name": "conversation_and_ledger_persist_after_reload",
+      "status": 200,
+      "expectedBalance": 3247000,
+      "actualBalance": 3247000,
+      "expectedLedgerRows": 337,
+      "actualLedgerRows": 337,
+      "vslimMessages": 26,
+      "pass": true
+    },
+    {
+      "name": "reset_after_vslim_history",
+      "status": 200,
+      "expected": {
+        "balance": 3397000,
+        "ledgerRows": 333,
+        "plan": null,
+        "clock": 0,
+        "vslimMessages": 0,
+        "copilotMessages": 0
+      },
+      "actual": {
+        "balance": 3397000,
+        "ledgerRows": 333,
+        "plan": null,
+        "clock": 0,
+        "vslimMessages": 0,
+        "copilotMessages": 0
+      },
+      "pass": true
+    }
+  ],
+  "providerTrace": null,
+  "finishedAt": "2026-12-03T14:11:27.506Z",
+  "summary": {
+    "pass": 15,
+    "fail": 0,
+    "skipped": 1,
+    "total": 16,
+    "allPassed": true,
+    "actualVslimInferenceCases": 11
+  }
+}

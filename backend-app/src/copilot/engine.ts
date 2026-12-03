@@ -665,11 +665,22 @@ export function attachTransactionToGoal(h: Household, transaction: Transaction, 
   const goal = h.plan;
   if (!goal || goal.id !== goalId) throw new Error("Purchase goal not found in this session");
   if (goal.status !== "planned" && goal.status !== "active") throw new Error("Only a planned purchase goal can be completed");
+  if (transaction.kind !== undefined && transaction.kind !== "expense") throw new Error("Only expense transactions can complete a purchase goal");
+  if (transaction.scheduled || transaction.obligationId) throw new Error("Scheduled obligations cannot complete a purchase goal");
   if (transaction.amount !== goal.purchase.amount) throw new Error("The transaction amount must match the planned purchase amount");
   if (!Number.isInteger(transaction.day) || transaction.day > h.clock) throw new Error("A purchase transaction cannot be dated in the future");
   if (h.entries.some(entry => entry.goalId === goalId)) throw new Error("A transaction is already linked to this purchase goal");
-  transaction.goalId = goalId;
-  h.entries.push(transaction);
+  const existing = h.entries.find(entry => entry.id === transaction.id);
+  if (existing && existing !== transaction) {
+    const sameRecord = existing.amount === transaction.amount && existing.day === transaction.day
+      && existing.category === transaction.category && existing.description === transaction.description
+      && (existing.kind || "expense") === (transaction.kind || "expense");
+    if (!sameRecord) throw new Error("Transaction ID already belongs to a different ledger record");
+  }
+  const linked = existing || transaction;
+  if (linked.goalId && linked.goalId !== goalId) throw new Error("Transaction is already linked to another goal");
+  linked.goalId = goalId;
+  if (!existing) h.entries.push(transaction);
   goal.status = "completed";
 }
 

@@ -1,0 +1,22 @@
+{
+  "result": "pass",
+  "configuredTestCondition": "VSLIM endpoint intentionally unavailable on isolated local test server",
+  "request": "Hôm nay ăn trưa hết 50 nghìn",
+  "status": 502,
+  "error": "VSLIM inference failed",
+  "manualEntryAvailable": true,
+  "inferenceMs": 0,
+  "predictionReturned": false,
+  "mutation": {
+    "balanceBefore": 3397000,
+    "balanceAfter": 3397000,
+    "entriesBefore": 333,
+    "entriesAfter": 333
+  },
+  "assistantCard": {
+    "type": "error",
+    "message": "Mình chưa kết nối được VSLIM nên chưa thể phân tích lệnh. Sổ chưa thay đổi; bạn có thể thử lại hoặc nhập tay.",
+    "manualEntryAvailable": true
+  },
+  "conversationPersistedAfterReload": true
+}
