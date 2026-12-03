@@ -1,13 +1,17 @@
 {
-  "capturedAt": "2026-12-03T05:35:20.666Z",
+  "capturedAt": "2026-12-03T06:22:46.036Z",
   "agent": [
     {
       "provider": "DeepSeek",
       "model": "deepseek-v4-flash",
-      "providerCallSuccess": false,
-      "fallbackStatus": "degraded: missing DEEPSEEK_API_KEY",
-      "tokenUsage": null,
-      "latencyMs": 0,
+      "providerCallSuccess": true,
+      "fallbackStatus": "none",
+      "tokenUsage": {
+        "prompt_tokens": 5061,
+        "completion_tokens": 410,
+        "total_tokens": 5471
+      },
+      "latencyMs": 5312,
       "toolCalls": [
         {
           "name": "get_financial_context",
@@ -22,7 +26,7 @@
         {
           "name": "simulate_decision",
           "arguments": {
-            "description": "đôi giày chạy bộ",
+            "description": "Đôi giày chạy bộ",
             "amount": 800000,
             "day": 3
           },
@@ -58,15 +62,53 @@
     {
       "provider": "DeepSeek",
       "model": "deepseek-v4-flash",
-      "providerCallSuccess": false,
-      "fallbackStatus": "degraded: missing DEEPSEEK_API_KEY",
-      "tokenUsage": null,
-      "latencyMs": 0,
+      "providerCallSuccess": true,
+      "fallbackStatus": "none",
+      "tokenUsage": {
+        "prompt_tokens": 4647,
+        "completion_tokens": 442,
+        "total_tokens": 5089
+      },
+      "latencyMs": 4714,
       "toolCalls": [
+        {
+          "name": "simulate_decision",
+          "arguments": {
+            "description": "Đôi giày chạy bộ",
+            "amount": 800000,
+            "day": 3
+          },
+          "output": {
+            "amount": 800000,
+            "day": 3,
+            "baselineMinimum": 0,
+            "stressMinimum": -240000,
+            "alternatives": [
+              {
+                "description": "Chọn phương án tiết kiệm hơn",
+                "amount": 560000,
+                "day": 3,
+                "baselineMinimum": 240000,
+                "stressMinimum": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              {
+                "description": "Chờ sau kỳ nhận thu nhập",
+                "amount": 800000,
+                "day": 12,
+                "baselineMinimum": 800000,
+                "stressMinimum": 560000,
+                "reserveViolation": false,
+                "shortfall": 0
+              }
+            ]
+          }
+        },
         {
           "name": "propose_plan",
           "arguments": {
-            "scenarioId": "yfak0zqs"
+            "scenarioId": "bgl2cxd4"
           },
           "output": {
             "dailyAllowance": 50000,
@@ -133,6 +175,7 @@
     "mobileHorizontalOverflow": false,
     "baselineSafeToSpend": 500000,
     "stressSafeToSpend": 260000,
+    "purchaseDay": 3,
     "purchaseBaselineMinimum": 0,
     "purchaseStressMinimum": -240000,
     "planDailyAllowance": 50000,

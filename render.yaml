@@ -13,6 +13,8 @@ services:
         sync: false
       - key: DEEPSEEK_API_KEY
         sync: false
+      - key: DEEPSEEK_MODEL
+        value: deepseek-v4-flash
       - key: LLM_PARSE_URL
         value: https://dazkha-phobert-multi-intent-classifier.hf.space/parse
       - key: VSLIM_PARSE_URL
