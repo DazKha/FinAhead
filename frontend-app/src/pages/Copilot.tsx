@@ -1,316 +1,40 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+import { NavLink } from "react-router-dom";
 import "./copilot.css";
-type Dashboard = {
-  balance: number;
-  reserve: number;
-  salary: number;
-  payday: number;
-  bills: { day: number; amount: number }[];
-  recent: number;
-  previous: number;
-  minimum: number;
-  daily: number;
-  revision: number;
-  days: { day: number; balance: number }[];
-  limit: number;
-  shortfall: number;
-  plan?: { spent: number; limit: number };
-};
-const money = (n: number) => n.toLocaleString("vi-VN") + " ₫";
-const date = (day: number) =>
-  new Date(Date.UTC(2026, 11, 3 + day)).toLocaleDateString("vi-VN", {
-    timeZone: "UTC",
-  });
-const base = import.meta.env.VITE_COPILOT_BASE || "/copilot-api";
-let opening: Promise<string> | undefined;
-async function token() {
-  const saved = sessionStorage.getItem("copilot-session");
-  if (saved) return saved;
-  opening ??= fetch(base + "/session", { method: "POST" })
-    .then(async (r) => {
-      if (!r.ok) throw Error("Không mở được phiên demo.");
-      const { token } = await r.json();
-      sessionStorage.setItem("copilot-session", token);
-      return token;
-    })
-    .finally(() => {
-      opening = undefined;
-    });
-  return opening;
-}
-async function request(path: string, body?: object) {
-  const r = await fetch(base + path, {
-    method: body ? "POST" : "GET",
-    headers: {
-      Authorization: "Bearer " + (await token()),
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-  if (r.status === 401) sessionStorage.removeItem("copilot-session");
-  if (!r.ok)
-    throw Error(
-      r.status === 409
-        ? "Dữ liệu đã thay đổi. Tải lại để xem kế hoạch mới."
-        : "Không thể hoàn tất. Vui lòng tải lại và thử lại.",
-    );
-  return r.json();
-}
-export default function Copilot() {
-  const [data, setData] = useState<Dashboard>(),
-    [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [question, setQuestion] = useState(""),
-    [answer, setAnswer] = useState(""),
-    [proposal, setProposal] = useState(false),
-    [expense, setExpense] = useState("");
-  async function run(fn: () => Promise<void>) {
-    setBusy(true);
-    setError("");
-    try {
-      await fn();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Lỗi kết nối.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function refresh() {
-    setProposal(false);
-    setAnswer("");
-    setData(await request("/dashboard"));
-  }
-  useEffect(() => {
-    void run(refresh);
-  }, []);
-  return (
-    <main className="copilot">
-      <header>
-        <small>VSLIM · DEMO GIẢ LẬP</small>
-        <h1>Finance Copilot</h1>
-        <p>Ngày {date(0)}</p>
-      </header>
-      {error && (
-        <section role="alert">
-          {error}{" "}
-          <button disabled={busy} onClick={() => run(refresh)}>
-            Tải lại
-          </button>
-        </section>
-      )}
-      {!data && !error && <p>Đang mở sổ chi tiêu…</p>}
-      {data && (
-        <>
-          <section className="overview">
-            <small>SỐ DƯ HIỆN TẠI</small>
-            <h2>{money(data.balance)}</h2>
-            <p>
-              Lương {date(data.payday)} · {money(data.salary)}
-            </p>
-            {data.bills
-              .filter((b) => b.amount > 0)
-              .map((b) => (
-                <p key={b.day}>
-                  Hóa đơn {date(b.day)} · {money(b.amount)}
-                </p>
-              ))}
-            {data.bills[0].amount > 0 && (
-              <button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    setData(
-                      await request("/pay-bill", { revision: data.revision }),
-                    );
-                    setProposal(false);
-                    setAnswer("");
-                  })
-                }
-              >
-                Ghi nhận đã trả hóa đơn
-              </button>
-            )}
-            <p>Dự phòng mục tiêu · {money(data.reserve)}</p>
-            {!data.plan && (
-              <details>
-                <summary>Điều chỉnh hồ sơ giả lập</summary>
-                <form
-                  key={data.revision}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const fields = Object.fromEntries(
-                      [...new FormData(e.currentTarget)].map(([k, v]) => [
-                        k,
-                        Number(v),
-                      ]),
-                    );
-                    void run(async () => {
-                      setData(
-                        await request("/profile", {
-                          ...fields,
-                          revision: data.revision,
-                        }),
-                      );
-                      setProposal(false);
-                      setAnswer("");
-                    });
-                  }}
-                >
-                  {(
-                    [
-                      ["balance", "Số dư hiện tại (₫)", data.balance],
-                      ["reserve", "Mức dự phòng (₫)", data.reserve],
-                      ["salary", "Lương kế tiếp (₫)", data.salary],
-                      ["payday", "Số ngày đến kỳ lương", data.payday],
-                      [
-                        "billAmount",
-                        "Hóa đơn chưa trả (₫)",
-                        data.bills[0].amount,
-                      ],
-                      ["billDay", "Số ngày đến hạn hóa đơn", data.bills[0].day],
-                    ] as const
-                  ).map(([name, label, value]) => (
-                    <label key={name}>
-                      {label}
-                      <input
-                        required
-                        name={name}
-                        type="number"
-                        min={name === "salary" || name === "payday" ? 1 : 0}
-                        max={
-                          name === "payday" || name === "billDay" ? 60 : 1e10
-                        }
-                        defaultValue={value}
-                      />
-                    </label>
-                  ))}
-                  <small>Ngày hóa đơn phải nằm trong kỳ dự báo.</small>
-                  <button disabled={busy}>Cập nhật hồ sơ</button>
-                </form>
-              </details>
-            )}
-          </section>
-          <section>
-            <h2>Nhịp chi tiêu</h2>
-            <p>
-              Ăn uống trong 7 ngày qua đạt <b>{money(data.recent)}</b>, tăng{" "}
-              {money(data.recent - data.previous)} so với tuần trước (
-              {money(data.previous)}).
-            </p>
-            <p>
-              Với mức chi {money(data.daily)}/ngày, số dư thấp nhất trước khi
-              nhận lương là <b>{money(data.minimum)}</b>.
-            </p>
-            <details>
-              <summary>Dòng tiền từng ngày</summary>
-              {data.days.map((d) => (
-                <p className="ledger" key={d.day}>
-                  <span>{date(d.day)}</span>
-                  <b>{money(d.balance)}</b>
-                </p>
-              ))}
-            </details>
-          </section>
-          <section>
-            <h2>Thử một khoản mua</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void run(async () =>
-                  setAnswer(
-                    (await request("/ask", { message: question })).answer,
-                  ),
-                );
-              }}
-            >
-              <label htmlFor="question">Bạn đang cân nhắc mua gì?</label>
-              <input
-                id="question"
-                required
-                maxLength={600}
-                placeholder="Nếu mua tai nghe 350k thì sao?"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
-              <button disabled={busy}>Mô phỏng</button>
-            </form>
-            <p aria-live="polite">{answer}</p>
-          </section>
-          <section>
-            <h2>Kế hoạch đến ngày lương</h2>
-            {data.plan && (
-              <p>
-                Đã chi {money(data.plan.spent)} trên {money(data.plan.limit)}.
-                Còn lại <b>{money(data.plan.limit - data.plan.spent)}</b>.
-              </p>
-            )}
-            {proposal ? (
-              <>
-                <p>
-                  Giới hạn chi từ bây giờ: <b>{money(data.limit)}</b>, sau khi
-                  giữ tiền hóa đơn và dự phòng.
-                  {data.plan && " Xác nhận sẽ thay kế hoạch hiện tại."}
-                </p>
-                {data.shortfall > 0 ? (
-                  <p>Còn thiếu {money(data.shortfall)} để giữ mức dự phòng.</p>
-                ) : (
-                  <button
-                    disabled={busy}
-                    onClick={() =>
-                      run(async () => {
-                        setData(
-                          await request("/confirm", {
-                            confirmed: true,
-                            revision: data.revision,
-                            limit: data.limit,
-                          }),
-                        );
-                        setProposal(false);
-                      })
-                    }
-                  >
-                    Xác nhận lưu
-                  </button>
-                )}{" "}
-                <button onClick={() => setProposal(false)}>Hủy</button>
-              </>
-            ) : (
-              <button onClick={() => setProposal(true)}>Xem đề xuất</button>
-            )}
-          </section>
-          <section>
-            <h2>Ghi chi ngoài hóa đơn hôm nay</h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void run(async () => {
-                  setData(
-                    await request("/expense", {
-                      revision: data.revision,
-                      amount: Number(expense),
-                    }),
-                  );
-                  setProposal(false);
-                  setAnswer("");
-                  setExpense("");
-                });
-              }}
-            >
-              <label htmlFor="expense">Số tiền (đồng)</label>
-              <input
-                required
-                type="number"
-                min="1"
-                max="10000000000"
-                id="expense"
-                value={expense}
-                onChange={(e) => setExpense(e.target.value)}
-              />
-              <button disabled={busy}>Ghi khoản chi</button>
-            </form>
-          </section>
-        </>
-      )}
-    </main>
-  );
+
+type Forecast={dailyBaseline:number;dailyStress:number;baseline:{minimum:number;trajectory:{day:number;balance:number}[]};stress:{minimum:number;trajectory:{day:number;balance:number}[]};baselineSafeToSpend:number;stressSafeToSpend:number};
+type Data={balance:number;reserve:number;essentialDaily:number;payday:number;salary:number;clock:number;spendingDays:number;revision:number;forecast?:Forecast;dailyBaseline:number;dailyStress:number;baseline:{minimum:number;trajectory:{day:number;balance:number}[]};stress:{minimum:number;trajectory:{day:number;balance:number}[]};baselineSafeToSpend:number;stressSafeToSpend:number;totalRemainingBudget:number;plan:any;adaptation:any;obligations:{id:string;day:number;amount:number;label:string}[];entries:any[];messages:{role:string;text:string}[]};
+const money=(n:number)=>`${Math.round(n).toLocaleString("vi-VN")} ₫`;const amountLabel=(n:number|null|undefined)=>typeof n==="number"&&Number.isFinite(n)?money(n):"Chưa đủ dữ liệu";
+const date=(offset:number)=>new Date(Date.UTC(2026,11,3+offset)).toLocaleDateString("vi-VN",{day:"numeric",month:"short",timeZone:"UTC"});
+const base=import.meta.env.VITE_COPILOT_BASE||"/copilot-api";let opening:Promise<string>|undefined;
+async function token(){const old=sessionStorage.getItem("finahead-session");if(old)return old;opening??=fetch(base+"/session",{method:"POST"}).then(async r=>{if(!r.ok)throw Error("Không thể mở phiên tài chính.");const x=await r.json();sessionStorage.setItem("finahead-session",x.token);return x.token;}).finally(()=>opening=undefined);return opening;}
+async function request(path:string,body?:unknown,method?:string){const r=await fetch(base+path,{method:method||(body?"POST":"GET"),headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(r.status===401)sessionStorage.removeItem("finahead-session");const value=await r.json().catch(()=>({}));if(!r.ok)throw Error(value.detail||value.error||value.message||(r.status===409?"Dữ liệu vừa thay đổi, vui lòng tải lại.":`Không thể hoàn tất (${r.status}).`));return value;}
+type Turn={role:"user"|"assistant";text:string;cards?:any[];trace?:any};
+function ForecastChart({data}:{data:Data}){const bs=data.baseline?.trajectory||[],ss=data.stress?.trajectory||[],max=Math.max(...bs.map(x=>x.balance),...ss.map(x=>x.balance),data.balance),min=Math.min(0,...bs.map(x=>x.balance),...ss.map(x=>x.balance));const points=(xs:{balance:number}[])=>xs.map((x,i)=>`${i*260/Math.max(xs.length-1,1)},${120-(x.balance-min)*110/Math.max(max-min,1)}`).join(" ");return <div className="chart"><div className="chart-labels"><span>Balance path</span><span>{date(data.payday)} · Payday</span></div><svg viewBox="0 0 260 130" role="img" aria-label="Baseline and stress cash flow forecast"><line x1="0" y1={120-((0-min)*110/Math.max(max-min,1))} x2="260" y2={120-((0-min)*110/Math.max(max-min,1))} className="zero-line"/><polyline points={points(bs)} className="line-base"/><polyline points={points(ss)} className="line-stress"/></svg><div className="legend"><span><i className="base-dot"/> Kịch bản cơ sở</span><span><i className="stress-dot"/> Kịch bản căng thẳng</span></div></div>;}
+function ResultCard({card,onConfirm,busy,confirmed}:{card:any;onConfirm:(id:string)=>void;busy:boolean;confirmed:boolean}){const d=card.data||{};if(card.type==="simulate_decision")return <article className="result-card"><span className="card-kicker">MÔ PHỎNG KHOẢN MUA</span><h3>{d.scenario?.description||"Khoản mua"} · {money(d.scenario?.amount||0)}</h3><div className="result-grid"><div><small>Cơ sở · trước ngày lương</small><b>{money(d.baseline?.minimumBeforePayday||0)}</b></div><div><small>Căng thẳng · trước ngày lương</small><b>{money(d.stress?.minimumBeforePayday||0)}</b></div></div><p>{d.baseline?.reserveViolation?"Kịch bản cơ sở chạm mức dự phòng.":"Kịch bản cơ sở vẫn giữ trên mức dự phòng."} {d.stress?.shortfall>0?`Kịch bản căng thẳng thiếu ${money(d.stress.shortfall)}.`:""}</p><div className="alternatives">{(d.alternatives||[]).map((a:any,i:number)=><span key={i}>{a.description}: <b>{money(a.amount)}</b> · cơ sở {money(a.baselineMinimum||0)} / căng thẳng {money(a.stressMinimum||0)}</span>)}</div></article>;
+ if(card.type==="propose_plan")return <article className="result-card plan-card"><span className="card-kicker">ĐỀ XUẤT KẾ HOẠCH</span><h3>{d.plan?.title}</h3><p><strong>{money(d.plan?.dailyAllowance||0)} / ngày</strong> trong {d.plan?.remainingDays} ngày, giữ mức thiết yếu {money(40000)} và dự phòng.</p><p className="muted">Tính theo kịch bản cơ sở · kiểm tra toàn bộ lộ trình dòng tiền.</p><button disabled={busy||confirmed} onClick={()=>onConfirm(d.scenarioId)}>{confirmed?"Kế hoạch đã được lưu":"Xác nhận và lưu kế hoạch"}</button></article>;
+ if(card.type==="analyze_spending")return <article className="result-card"><span className="card-kicker">NHỊP CHI TIÊU · 14 NGÀY</span><div className="result-grid"><div><small>14 ngày gần nhất</small><b>{money(d.recent14||0)}</b></div><div><small>14 ngày trước đó</small><b>{money(d.prior14||0)}</b></div></div>{(d.categoryDrivers||[]).slice(0,3).map((x:any)=><p key={x.category}>{x.category}: tăng {money(x.change)} · {x.evidence?.length||0} giao dịch</p>)}{(d.reductionOpportunities||[]).slice(0,2).map((x:any)=><p className="muted" key={"reduce-"+x.category}>Cơ hội giảm linh hoạt {x.category}: {money(x.suggestedReduction)} / cửa sổ 14 ngày.</p>)}</article>;
+ if(card.type==="forecast_cashflow")return <article className="result-card"><span className="card-kicker">DỰ BÁO ĐẾN KỲ LƯƠNG</span><div className="result-grid"><div><small>Chi an toàn · cơ sở</small><b>{money(d.baselineSafeToSpend||0)}</b></div><div><small>Chi an toàn · căng thẳng</small><b>{money(d.stressSafeToSpend||0)}</b></div></div></article>;
+ if(card.type==="get_financial_context")return <article className="result-card"><span className="card-kicker">TÀI CHÍNH PHIÊN NÀY</span><p>Số dư {money(d.balance||0)} · dự phòng {money(d.protectedReserve||0)} · còn {d.spendingDays} ngày.</p></article>;return null;}
+export default function Copilot(){const [data,setData]=useState<Data>(),[turns,setTurns]=useState<Turn[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(""),[question,setQuestion]=useState(""),[transaction,setTransaction]=useState(""),[manual,setManual]=useState(false),[manualDesc,setManualDesc]=useState(""),[manualAmount,setManualAmount]=useState(""),[notice,setNotice]=useState(""),[txResult,setTxResult]=useState<any>(),[showTrace,setShowTrace]=useState(false);const path=window.location.pathname;const section=path==="/transactions"?"transactions":path==="/plans"?"plans":path==="/copilot"?"copilot":"overview";
+ const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError("");setNotice("");try{await fn();}catch(e){setError(e instanceof Error?e.message:"Có lỗi xảy ra.");}finally{setBusy(false);}};
+ const refresh=async()=>{const d=await request("/dashboard");setData(d);if(!turns.length&&d.messages?.length)setTurns(d.messages.map((m:any)=>({role:m.role,text:m.text})));};
+ useEffect(()=>{void run(refresh);},[]);
+ const send=async(e:FormEvent)=>{e.preventDefault();const text=question.trim();if(!text)return;setQuestion("");const next:Turn={role:"user",text};setTurns(x=>[...x,next]);const result=await request("/ask",{message:text});setTurns(x=>[...x,{role:"assistant",text:result.text,cards:result.cards,trace:result.trace}]);};
+ const confirmPlan=async(id:string)=>run(async()=>{const d=await request("/plans/confirm",{scenarioId:id,revision:data?.revision,confirmed:true});setData(d);setNotice("Kế hoạch đã được lưu trong phiên của bạn.");});
+ const addTransaction=async(e:FormEvent)=>{e.preventDefault();const text=transaction.trim();if(!text)return;setTxResult(null);await run(async()=>{const r=await request("/transactions/record",{utterance:text,revision:data?.revision});setTxResult(r);setTransaction("");if(r.dashboard)setData(r.dashboard);if(r.redirect)setNotice(r.message);else if(r.added)setNotice(`VSLIM đã ghi ${r.added.description} · ${money(r.added.amount)}.`);else setNotice(r.message||"VSLIM cần thêm thông tin để ghi giao dịch.");});};
+ const addManual=async(e:FormEvent)=>{e.preventDefault();await run(async()=>{const r=await request("/transactions/manual",{revision:data?.revision,description:manualDesc,amount:Number(manualAmount)});setData(r.dashboard);setManualDesc("");setManualAmount("");setNotice("Đã ghi giao dịch bằng nhập tay (phương án thay thế).");});};
+ const activeHref=(key:string)=>key==="overview"?"/":`/${key}`;
+ return <div className="fin-app"><aside className="sidebar"><NavLink to="/" className="brand"><span className="brand-mark">F</span><span>FinAhead<small>FINANCIAL COMPANION</small></span></NavLink><nav>{[["overview","Tổng quan","◫"],["copilot","AI Copilot","✳"],["transactions","Giao dịch","↗"],["plans","Kế hoạch","◎"]].map(([k,label,icon])=><NavLink key={k} to={activeHref(k)} className={section===k?"nav-active":""}><span>{icon}</span>{label}</NavLink>)}</nav><div className="side-note"><span className="pulse"/> Phiên tài chính riêng tư <small>Dữ liệu mô phỏng trong phiên</small></div><div className="profile-chip"><div className="avatar">A</div><span>Anh Nguyễn<small>Personal account</small></span></div></aside>
+ <main className="main-area"><header className="topbar"><div><span className="eyebrow">NGÀY MÔ PHỎNG · {date(data?.clock||0)}</span><h1>{section==="overview"?"Tổng quan tài chính":section==="copilot"?"AI Copilot":section==="transactions"?"Giao dịch": "Kế hoạch của bạn"}</h1></div><div className="top-status"><span className="pulse"/> Phiên demo an toàn</div></header>
+ {error&&<div className="notice error" role="alert">{error}<button onClick={()=>run(refresh)}>Thử lại</button></div>}{notice&&<div className="notice">{notice}</div>}{!data?<div className="loading">Đang tải sổ tài chính…</div>:<>
+ {section==="overview"&&<div className="page-grid"><section className="hero-balance"><div className="hero-head"><span>SAFE TO SPEND</span><span className="period-pill">ĐẾN NGÀY {date(data.payday)}</span></div><div className="hero-amount">{amountLabel(data.baselineSafeToSpend)}</div><div className="hero-sub">Có thể chi tiêu theo kịch bản cơ sở</div><div className="hero-stress"><span>Trong kịch bản chi tiêu cao hơn</span><b>{amountLabel(data.stressSafeToSpend)}</b></div><div className="hero-bottom"><div><small>SỐ DƯ HIỆN TẠI</small><b>{money(data.balance)}</b></div><div><small>ĐẾN KỲ THU NHẬP</small><b>{data.spendingDays} ngày</b></div><div><small>DỰ PHÒNG ĐÃ GIỮ</small><b>{money(data.reserve)}</b></div></div></section>
+ <section className="panel forecast-panel"><div className="panel-heading"><div><span className="eyebrow">DỰ BÁO DÒNG TIỀN</span><h2>{data.spendingDays} ngày tới</h2></div><span className="badge">Đến payday</span></div><ForecastChart data={data}/><div className="forecast-bottom"><span>Ước tính chi tiêu/ngày</span><b>{amountLabel(data.dailyBaseline)} <small>cơ sở</small></b><b>{amountLabel(data.dailyStress)} <small>căng thẳng</small></b></div></section>
+ <section className="panel insight-panel"><div className="panel-heading"><div><span className="eyebrow">FINAHEAD INSIGHT</span><h2>Dòng tiền của bạn</h2></div><span className="sparkle">✳</span></div><p>{typeof data.baselineSafeToSpend==="number"&&typeof data.stressSafeToSpend==="number"?`Biên chi an toàn giảm ${money(data.baselineSafeToSpend-data.stressSafeToSpend)} trong kịch bản căng thẳng.`:"Chưa đủ dữ liệu để so sánh các kịch bản chi tiêu."} Hóa đơn {money(data.obligations.filter(o=>o.day>=data.clock).reduce((n,o)=>n+o.amount,0))} đã được tính vào dự báo.</p><div className="insight-detail"><span>Chi thiết yếu tối thiểu</span><b>{money(data.essentialDaily)} / ngày</b></div><div className="insight-detail"><span>Ngân sách còn lại sau dự phòng</span><b>{money(data.totalRemainingBudget)}</b></div><NavLink className="text-link" to="/copilot">Hỏi AI Copilot <span>→</span></NavLink></section>
+ <section className="panel goal-panel"><div className="panel-heading"><div><span className="eyebrow">MỤC TIÊU ĐANG THEO DÕI</span><h2>{data.plan?.title||"Chưa có kế hoạch mục tiêu"}</h2></div><span className="goal-icon">◎</span></div>{data.plan?<><div className="goal-row"><span>Tiến độ thời gian</span><b>{Math.round(Math.max(0,Math.min(1,(data.clock-data.plan.startDay)/Math.max(1,data.payday-data.plan.startDay)))*100)}%</b></div><div className="goal-progress"><div style={{width:`${Math.round(Math.max(0,Math.min(1,(data.clock-data.plan.startDay)/Math.max(1,data.payday-data.plan.startDay)))*100)}%`}}/></div><div className="goal-row"><span>Ngân sách mỗi ngày</span><b>{money(data.plan.dailyAllowance)}</b></div><div className="goal-row"><span>Còn {data.plan.remainingDays} ngày đến payday</span><span>Giữ mức dự phòng {money(data.reserve)}</span></div></>:<><p>Tạo kế hoạch cho mục tiêu mua sắm và theo dõi tiến độ mỗi ngày.</p><NavLink className="button-link" to="/copilot">Lập kế hoạch cùng AI</NavLink></>}</section></div>}
+ {section==="copilot"&&<div className="copilot-layout"><section className="chat-panel"><div className="chat-head"><div className="copilot-avatar">✳</div><div><b>FinAhead Copilot</b><small>Hiểu dòng tiền · mô phỏng lựa chọn · lập kế hoạch</small></div><button className="trace-button" onClick={()=>setShowTrace(v=>!v)}>Trace</button></div><div className="conversation" aria-live="polite">{turns.length===0&&<div className="welcome"><div className="welcome-spark">✳</div><h2>Chào Anh, mình có thể giúp gì?</h2><p>Thử một quyết định tài chính. Mình sẽ kiểm tra dự báo trước khi trả lời.</p><div className="suggestions"><button onClick={()=>setQuestion("Cuối tuần này mua đôi giày chạy bộ 800k có ổn không?")}>Mua giày 800k cuối tuần?</button><button onClick={()=>setQuestion("Phân tích chi tiêu của mình 14 ngày gần đây")}>Phân tích chi tiêu</button><button onClick={()=>setQuestion("Dự báo tài chính đến ngày lương")}>Xem dự báo dòng tiền</button></div></div>}{turns.map((t,i)=><div className={`turn ${t.role}`} key={i}><div className="turn-avatar">{t.role==="assistant"?"✳":"A"}</div><div className="turn-content"><p>{t.text}</p>{t.cards?.map((c,j)=><ResultCard key={j} card={c} onConfirm={confirmPlan} busy={busy} confirmed={data.plan?.scenarioId===c.data?.scenarioId}/>)}{showTrace&&t.trace&&<pre className="trace">{JSON.stringify(t.trace,null,2)}</pre>}</div></div>)}</div><form className="composer" onSubmit={e=>void run(()=>send(e))}><textarea value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ví dụ: Cuối tuần này mua đôi giày 800k có ổn không?" maxLength={600} rows={2}/><button disabled={busy||!question.trim()} aria-label="Gửi">{busy?"…":"↑"}</button><small>FinAhead sử dụng số liệu từ sổ tài chính riêng của phiên.</small></form></section><aside className="copilot-aside"><div className="mini-card"><span className="eyebrow">TÀI CHÍNH HÔM NAY</span><b>{money(data.balance)}</b><small>Số dư hiện tại</small><div className="mini-divider"/><div className="mini-line"><span>Chi an toàn</span><b>{money(data.baselineSafeToSpend)}</b></div><div className="mini-line"><span>Quỹ dự phòng</span><b>{money(data.reserve)}</b></div></div><div className="mini-card"><span className="eyebrow">MỤC TIÊU</span><h3>{data.plan?.title||"Lập kế hoạch mua sắm"}</h3><p>{data.plan?`${money(data.plan.dailyAllowance)}/ngày · ${data.plan.remainingDays} ngày còn lại`:"Mô phỏng một khoản mua rồi yêu cầu FinAhead lập kế hoạch."}</p><NavLink to="/plans" className="text-link">Xem kế hoạch →</NavLink></div></aside></div>}
+ {section==="transactions"&&<div className="transaction-layout"><section className="panel tx-entry"><span className="eyebrow">GHI NHẬN BẰNG VSLIM</span><h2>Bạn đã chi gì?</h2><p>Nhập câu tự nhiên. VSLIM sẽ trích xuất khoản chi trước khi thêm vào sổ.</p><form onSubmit={e=>void addTransaction(e)}><textarea value={transaction} onChange={e=>setTransaction(e.target.value)} placeholder="Hôm nay ăn phở hết 50 nghìn" rows={3}/><button disabled={busy||!transaction.trim()}>{busy?"Đang xử lý…":"Phân tích và ghi giao dịch"}</button></form>{txResult?.prediction&&<details><summary>Kết quả VSLIM thật</summary><pre>{JSON.stringify(txResult.prediction,null,2)}</pre></details>}<button className="secondary-button" onClick={()=>setManual(v=>!v)}>Nhập tay thay thế {manual?"−":"+"}</button>{manual&&<form className="manual-form" onSubmit={e=>void addManual(e)}><label>Mô tả<input value={manualDesc} onChange={e=>setManualDesc(e.target.value)} required placeholder="Cà phê với bạn"/></label><label>Số tiền (VND)<input value={manualAmount} onChange={e=>setManualAmount(e.target.value)} type="number" min="1" required placeholder="45000"/></label><button>Ghi bằng nhập tay</button></form>}</section><section className="panel tx-list"><div className="panel-heading"><div><span className="eyebrow">SỔ GIAO DỊCH PHIÊN NÀY</span><h2>Giao dịch gần đây</h2></div><span className="badge">{data.entries.filter(e=>e.day>=0).length} khoản mới</span></div>{data.entries.filter(e=>e.day>=0).slice().reverse().map(e=><div className="transaction-row" key={e.id}><div className="tx-icon">↗</div><div><b>{e.description||e.category}</b><small>{e.category} · {date(e.day)}</small></div><strong>−{money(e.amount)}</strong><button aria-label="Xóa giao dịch" onClick={()=>void run(async()=>{const d=await request(`/transactions/${e.id}`,{revision:data.revision},"DELETE");setData(d);})}>×</button></div>)}</section></div>}
+ {section==="plans"&&<div className="plans-layout"><section className="panel"><span className="eyebrow">GOAL-BASED PLANNING</span><h2>{data.plan?.title||"Lập kế hoạch từ một tình huống mua"}</h2>{data.plan?<><div className="plan-allowance">{money(data.plan.dailyAllowance)}<small>mỗi ngày · {data.plan.remainingDays} ngày còn lại</small></div><div className="goal-row"><span>Mức thiết yếu được bảo vệ</span><b>{money(data.essentialDaily)} / ngày</b></div><div className="goal-row"><span>Dự phòng được bảo vệ</span><b>{money(data.reserve)}</b></div><p>Kế hoạch được lưu sau khi bạn xác nhận. Các giao dịch thực tế sẽ cập nhật số dư và điều kiện kế hoạch.</p></>:<p>Hỏi AI Copilot về một mục tiêu mua sắm, sau đó yêu cầu lập kế hoạch trong cùng cuộc trò chuyện.</p>}<NavLink className="button-link" to="/copilot">Mở AI Copilot</NavLink><button className="secondary-button" disabled={busy||data.clock>=data.payday} onClick={()=>void run(async()=>setData(await request("/clock/advance",{revision:data.revision,days:1})))}>Tiến đồng hồ mô phỏng 1 ngày</button><small className="clock-note">Ngày mô phỏng hiện tại: {date(data.clock)}</small></section>{data.adaptation&&<section className="panel adaptation-card"><span className="eyebrow">ĐỀ XUẤT ĐIỀU CHỈNH</span><h2>{data.adaptation.feasible?"Kế hoạch đã được tính lại":"Kế hoạch cần xem lại"}</h2><p>Sau {data.clock} ngày và các giao dịch mới, mức cho phép đề xuất là:</p><div className="plan-allowance">{money(data.adaptation.proposedAllowance)}<small>mỗi ngày · {data.adaptation.remainingDays} ngày còn lại</small></div>{data.adaptation.feasible?<button disabled={busy} onClick={()=>void run(async()=>setData(await request("/plans/adapt",{revision:data.revision,confirmed:true})))}>Xác nhận điều chỉnh</button>:<p>Đề xuất này không giữ được chi tiêu thiết yếu. Cần điều chỉnh mục tiêu.</p>}</section>}</div>}
+ </> }</main><nav className="mobile-nav">{[["overview","Tổng quan","◫"],["copilot","AI Copilot","✳"],["transactions","Giao dịch","↗"],["plans","Kế hoạch","◎"]].map(([k,l,ic])=><NavLink to={activeHref(k)} key={k} className={section===k?"nav-active":""}><span>{ic}</span><small>{l}</small></NavLink>)}</nav></div>;
 }

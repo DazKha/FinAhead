@@ -8,7 +8,7 @@ app.use(express.json({ limit: "4kb" }));
 app.use("/copilot-api", copilot);
 const assets = path.resolve(process.cwd(), "../frontend-app/dist");
 app.use(express.static(assets));
-app.get(["/", "/copilot"], (_, res) =>
+app.get(/.*/, (_, res) =>
   res.sendFile(path.join(assets, "index.html")),
 );
 app.listen(PORT);
