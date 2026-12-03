@@ -1,0 +1,77 @@
+.copilot {
+  box-sizing: border-box;
+  max-width: 48rem;
+  margin: auto;
+  background: #faf8f4;
+  color: #252923;
+  text-align: left;
+  font:
+    1rem/1.55 system-ui,
+    sans-serif;
+  padding: clamp(1rem, 4vw, 3rem);
+  color-scheme: light;
+}
+.copilot header {
+  padding: 1rem 0;
+}
+.copilot h1 {
+  font-size: clamp(2rem, 7vw, 3rem);
+  line-height: 1.1;
+  margin: 0.4rem 0;
+}
+.copilot small {
+  letter-spacing: 0.12em;
+  font-weight: 700;
+}
+.copilot section {
+  padding: 1.4rem;
+  background: white;
+  margin: 0.85rem 0;
+  border: 1px solid #deddd4;
+  border-radius: 1rem;
+}
+.copilot section.overview {
+  background: #21483d;
+  color: white;
+}
+.overview h2 {
+  font-size: 2.4rem;
+}
+.copilot h2 {
+  margin: 0 0 0.5rem;
+}
+.copilot p {
+  margin: 0.5rem 0;
+}
+.copilot button {
+  color: white;
+  background: #215343;
+  border: none;
+  border-radius: 0.6rem;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.copilot button:disabled {
+  opacity: 0.6;
+}
+.copilot input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 0.4rem 0 0.8rem;
+  border: 1px solid #a6afa6;
+  border-radius: 0.5rem;
+  background: white;
+  color: #222;
+  padding: 0.75rem;
+  font: inherit;
+}
+.copilot summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.ledger {
+  display: flex;
+  justify-content: space-between;
+}

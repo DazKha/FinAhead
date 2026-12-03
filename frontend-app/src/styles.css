@@ -1,0 +1,1351 @@
+/* Home Page Styles */
+.home-page {
+  min-height: 100vh;
+  width: 100%; /* ✅ Thêm dòng này */
+  background: #f5f5f5;
+  padding: 24px;
+  box-sizing: border-box; /* ✅ Thêm dòng này để padding không làm overflow */
+}
+
+.home-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.home-title {
+  font-size: 48px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 8px 0;
+  font-family: 'Georgia', serif;
+}
+
+.home-subtitle {
+  font-size: 16px;
+  color: #666;
+  margin: 0;
+}
+
+/* Navigation Tabs */
+.nav-tabs {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 32px;
+}
+
+.nav-tab {
+  padding: 12px 24px;
+  border-radius: 12px;
+  border: none;
+  background: #e0e0e0;
+  color: #666;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-tab.active {
+  background: #a4146f;
+  color: #eeeeee;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.nav-tab:hover {
+  background: #d5d5d5;
+}
+
+.summary-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.summary-card.expense-card {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  gap: 20px;
+}
+
+.card-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.income-icon {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+
+.expense-icon {
+  background: #ffebee;
+  color: #f44336;
+}
+
+.balance-icon {
+  background: #f5f5f5;
+  color: #424242;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.summary-card .card-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  text-align: center;
+}
+
+.summary-card.expense-card .card-content {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.card-title {
+  font-size: 20px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.card-amount {
+  font-size: 46px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.income-amount {
+  color: #4caf50;
+}
+
+.expense-amount {
+  color: #f44336;
+}
+
+.balance-amount {
+  color: #1a1a1a;
+}
+
+.card-subtitle {
+  font-size: 18px;
+  color: #999;
+}
+
+/* Main Content Grid */
+.home-content-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+/* Calendar Section */
+.calendar-section {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calendar-nav {
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #666;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.calendar-nav:hover {
+  background: #f5f5f5;
+}
+
+.calendar-month {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.weekday {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #666;
+  padding: 4px;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-day {
+  min-height: 60px; /* ✅ Tăng chiều cao để có chỗ hiển thị số tiền */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0; /* ✅ Thêm border như MoMo */
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+  background: white;
+  color: #1a1a1a;
+  position: relative;
+}
+
+.calendar-day.other-month {
+  color: #ccc;
+  background: #f9f9f9;
+}
+
+.calendar-day.has-expense {
+  background: white; /* ✅ Giữ background trắng */
+  border-color: #d0d0d0;
+}
+
+.calendar-day:hover {
+  background: #f5f5f5 !important;
+  border-color: #999;
+}
+
+/* chỉnh ngày */
+.calendar-day-number {
+  font-size: 26px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.calendar-day.other-month .calendar-day-number {
+  color: #ccc;
+}
+
+.calendar-day-amount {
+  font-size: 18px;
+  font-weight: 500;
+  color: #ee1414;
+  margin-top: auto;
+  text-align: center;
+  width: 100%;
+  padding-top: 2px;
+}
+
+/* Transactions Section */
+.transactions-section {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* ✅ Chiếm full height của container */
+  max-height: 600px; /* ✅ Giới hạn chiều cao tối đa */
+  overflow: hidden; /* ✅ Ẩn overflow của section */
+}
+
+.transactions-header {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 20px 0;
+  flex-shrink: 0; /* ✅ Header không bị co lại */
+}
+
+.transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto; /* ✅ Thêm scroll dọc */
+  overflow-x: hidden; /* ✅ Ẩn scroll ngang */
+  flex: 1; /* ✅ Chiếm không gian còn lại */
+  padding-right: 4px; /* ✅ Tạo khoảng trống cho scrollbar */
+  min-height: 0; /* ✅ Quan trọng để scroll hoạt động */
+}
+
+/* ✅ Custom scrollbar styling */
+.transactions-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.transactions-list::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.transactions-list::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* ✅ Firefox scrollbar */
+.transactions-list {
+  scrollbar-width: thin;
+  scrollbar-color: #888 #f1f1f1;
+}
+
+.transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f9f9f9;
+}
+
+.transaction-info {
+  flex: 1;
+}
+
+.transaction-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.transaction-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap; /* ✅ Không wrap để các items nằm trên 1 dòng */
+}
+
+.transaction-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: 0; /* ✅ Bỏ margin-left: auto */
+  align-items: center; /* ✅ Căn giữa dọc với date */
+}
+
+.transaction-action-btn {
+  width: 24px; /* ✅ Giảm kích thước một chút */
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px; /* ✅ Giảm font-size */
+  transition: all 0.2s;
+  background: #e0e0e0;
+  color: #666;
+  padding: 0; /* ✅ Đảm bảo không có padding thừa */
+}
+
+.transaction-action-btn:hover {
+  background: #d0d0d0;
+  transform: scale(1.05);
+}
+
+.transaction-action-btn.edit-btn:hover {
+  background: #4f8cff;
+  color: white;
+}
+
+.transaction-action-btn.delete-btn:hover {
+  background: #f44336;
+  color: white;
+}
+
+.transaction-action-btn:active {
+  transform: scale(0.95);
+}
+
+.transaction-category {
+  font-size: 12px;
+  color: #999;
+  background: #e0e0e0;
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  white-space: nowrap; /* ✅ Không xuống dòng */
+}
+
+.transaction-date {
+  font-size: 12px;
+  color: #999;
+  white-space: nowrap; /* ✅ Không xuống dòng */
+}
+
+.transaction-amount {
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: 12px;
+}
+
+.transaction-amount.income {
+  color: #4caf50;
+}
+
+.transaction-amount.expense {
+  color: #f44336;
+}
+
+.no-transactions {
+  text-align: center;
+  color: #999;
+  padding: 40px 20px;
+}
+
+/* Record Form Styles */
+.record-form-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.record-form-card {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.record-form-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 8px 0;
+}
+
+.record-form-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 0 0 32px 0;
+}
+
+.record-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #1a1a1a;
+  background: white;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+
+.form-input:focus {
+  outline: none;
+  border-color: #4f8cff;
+}
+
+.form-input::placeholder {
+  color: #999;
+}
+
+.form-input-wrapper {
+  position: relative;
+}
+
+.form-select-wrapper {
+  position: relative;
+}
+
+.form-select {
+  appearance: none;
+  padding-right: 40px;
+  cursor: pointer;
+}
+
+.form-select-arrow {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: #666;
+  pointer-events: none;
+}
+
+.form-radio-group {
+  display: flex;
+  gap: 16px;
+}
+
+.form-radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 12px 20px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.2s;
+  background: white;
+}
+
+.form-radio:hover {
+  border-color: #d0d0d0;
+}
+
+.form-radio.active {
+  border-color: #4f8cff;
+  background: #f0f4ff;
+}
+
+.form-radio-input {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #4f8cff;
+}
+
+.form-radio-label {
+  font-size: 16px;
+  color: #1a1a1a;
+  cursor: pointer;
+}
+
+.form-error {
+  padding: 12px 16px;
+  background: #ffebee;
+  color: #f44336;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.form-success {
+  padding: 12px 16px;
+  background: #e8f5e9;
+  color: #4caf50;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.form-submit-btn {
+  width: 100%;
+  padding: 16px;
+  background: #4f8cff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-top: 8px;
+}
+
+.form-submit-btn:hover:not(:disabled) {
+  background: #3c6fdb;
+}
+
+.form-submit-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* Chat Page Styles */
+.chat-container-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.chat-container {
+  background: white;
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 300px);
+  min-height: 600px;
+  max-height: 800px;
+}
+
+.chat-header-section {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.chat-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 8px 0;
+}
+
+.chat-prompt {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+  margin-bottom: 24px;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: #f5f5f5;
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #999;
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 80%;
+}
+
+.chat-message.assistant {
+  align-self: flex-start;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.chat-message-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #666;
+}
+
+.chat-bubble {
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  word-wrap: break-word;
+  max-width: 100%;
+}
+
+.chat-bubble.assistant {
+  background: #f5f5f5;
+  color: #1a1a1a;
+  border-top-left-radius: 4px;
+}
+
+.chat-bubble.user {
+  background: #7c3aed;
+  color: white;
+  border-top-right-radius: 4px;
+}
+
+.chat-input-area {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.chat-input-field {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid #e0e0e0;
+  border-radius: 24px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  transition: all 0.2s;
+}
+
+.chat-input-field:focus {
+  outline: none;
+  border-color: #7c3aed;
+  background: white;
+}
+
+.chat-input-field::placeholder {
+  color: #999;
+}
+
+.chat-input-field:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.chat-send-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #7c3aed;
+  color: white;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.chat-send-btn:hover:not(:disabled) {
+  background: #6d28d9;
+  transform: scale(1.05);
+}
+
+.chat-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.chat-send-btn svg {
+  stroke: white;
+}
+
+/* ✅ Modal/Popup Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content {
+  background: white;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0;
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: #666;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.2s;
+}
+
+.modal-close-btn:hover {
+  background: #f0f0f0;
+  color: #1a1a1a;
+}
+
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.modal-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.modal-summary-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
+.modal-summary-amount {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f44336;
+}
+
+.modal-transactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-transaction-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f9f9f9;
+  transition: background 0.2s;
+}
+
+.modal-transaction-item:hover {
+  background: #f0f0f0;
+}
+
+.modal-transaction-info {
+  flex: 1;
+}
+
+.modal-transaction-name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #1a1a1a;
+  margin-bottom: 4px;
+}
+
+.modal-transaction-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.modal-transaction-category {
+  font-size: 12px;
+  color: #999;
+  background: #e0e0e0;
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.modal-transaction-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: 0;
+  align-items: center;
+}
+
+.modal-transaction-action-btn {
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+  background: #e0e0e0;
+  color: #666;
+  padding: 0;
+}
+
+.modal-transaction-action-btn:hover {
+  background: #d0d0d0;
+  transform: scale(1.1);
+}
+
+.modal-transaction-action-btn:active {
+  transform: scale(0.95);
+}
+
+.modal-transaction-amount {
+  font-size: 16px;
+  font-weight: 700;
+  margin-left: 12px;
+}
+
+.modal-transaction-amount.income {
+  color: #4caf50;
+}
+
+.modal-transaction-amount.expense {
+  color: #f44336;
+}
+
+/* Custom scrollbar cho modal body */
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* ✅ Chat Transaction Panel Inline (trong message bubble) */
+.chat-message-text {
+  margin-bottom: 12px;
+}
+
+.chat-transaction-panel-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 16vw;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.chat-transaction-card-inline {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #e0e0e0;
+  position: relative;
+}
+
+.chat-transaction-card-inline.deleted {
+  background: #f5f5f5;
+  border-color: #d0d0d0;
+  opacity: 0.85;
+}
+
+.chat-transaction-card-inline.deleted .chat-transaction-name-inline,
+.chat-transaction-card-inline.deleted .chat-transaction-amount-inline {
+  text-decoration: line-through;
+  color: #999;
+}
+
+.chat-transaction-card-inline.deleted .chat-transaction-category-inline {
+  background: #f0f0f0;
+  color: #777;
+}
+
+.chat-transaction-card-header-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.chat-transaction-name-inline {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  flex: 1;
+}
+
+.chat-transaction-amount-inline {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+.chat-transaction-meta-inline {
+  margin-bottom: 8px;
+}
+
+.chat-transaction-status-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #666;
+}
+
+.chat-transaction-status-icon-inline {
+  width: 14px;
+  height: 14px;
+  background: #4caf50;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.chat-transaction-status-icon-inline.status-add {
+  background: #4caf50;
+}
+
+.chat-transaction-status-icon-inline.status-update {
+  background: #ffa726;
+}
+
+.chat-transaction-status-icon-inline.status-delete {
+  background: #ef5350;
+}
+
+.chat-transaction-status-icon-inline.status-search {
+  background: #42a5f5;
+}
+
+.chat-transaction-status-text-inline {
+  color: #666;
+}
+
+.chat-transaction-separator-inline {
+  color: #999;
+}
+
+.chat-transaction-time-inline {
+  color: #666;
+}
+
+.chat-transaction-footer-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-transaction-category-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff3e0;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex: 1;
+}
+
+.chat-transaction-category-inline:hover {
+  background: #ffe0b2;
+}
+
+.chat-transaction-category-icon-inline {
+  font-size: 12px;
+}
+
+.chat-transaction-category-text-inline {
+  color: #666;
+  font-weight: 500;
+}
+
+.chat-transaction-category-select-inline {
+  background: #fff3e0;
+  border: 1px solid #ffb74d;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+  cursor: pointer;
+  outline: none;
+  flex: 1;
+}
+
+.chat-transaction-category-select-inline:focus {
+  border-color: #ff9800;
+  box-shadow: 0 0 0 2px rgba(255, 152, 0, 0.2);
+}
+
+.chat-transaction-edit-btn-inline {
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #999;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s;
+  width: 24px;
+  height: 24px;
+}
+
+.chat-transaction-edit-btn-inline:hover {
+  background: #f0f0f0;
+  color: #666;
+}
+
+/* Summary Cards - 2 cards cùng hàng, 100% width, tỷ lệ 1:2 */
+.summary-cards {
+  display: grid !important;
+  grid-template-columns: 1fr 2fr !important;
+  column-gap: 24px !important;
+  row-gap: 0;
+  margin-bottom: 32px;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+/* ✅ Đảm bảo các cards con fit vào grid cell */
+.summary-cards > .summary-card {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0; /* ✅ Quan trọng: cho phép grid shrink */
+  box-sizing: border-box;
+  margin: 0 !important;
+}
+
+/* Card tổng chi tiêu - Compact */
+.summary-card-compact {
+  min-width: 200px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* Card thống kê */
+.statistics-card {
+  min-height: 180px; /* ✅ Giảm từ 250px xuống 180px */
+  min-width: 300px;
+  overflow: hidden;
+}
+
+/* ✅ Responsive: Khi màn hình nhỏ, chuyển sang layout dọc */
+@media (max-width: 768px) {
+  .summary-cards {
+    grid-template-columns: 1fr; /* ✅ 1 cột khi màn hình nhỏ */
+    gap: 20px; /* ✅ Thêm gap lại khi dọc */
+  }
+  
+  .summary-card-compact {
+    min-width: 100%;
+    max-width: 100%;
+  }
+  
+  .statistics-card {
+    min-width: 100%;
+  }
+}
+
+/* ✅ Responsive: Khi màn hình rất nhỏ */
+@media (max-width: 480px) {
+  .statistics-content {
+    flex-direction: column; /* ✅ Chuyển list và chart thành dọc */
+    gap: 16px;
+  }
+  
+  .statistics-list {
+    min-width: 100%;
+  }
+  
+  .statistics-chart {
+    min-width: 100%;
+  }
+}
+
+.statistics-content {
+  display: flex;
+  gap: 16px; /* ✅ Giảm từ 24px xuống 16px */
+  width: 100%;
+  height: 100%;
+}
+
+.statistics-list {
+  flex: 1;
+  min-width: 200px;
+  padding-left: 32px; /* dời sang phải */
+}
+
+.statistics-title {
+  font-size: 20px; /* ✅ Giảm từ 16px xuống 15px */
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px; /* ✅ Giảm từ 16px xuống 8px */
+}
+
+.category-stats-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 40px; /* ✅ Giảm row-gap từ 20px xuống 8px */
+}
+
+.category-stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1px 0; /* ✅ Giảm từ 2px xuống 1px */
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.category-stat-item:last-child {
+  border-bottom: none;
+}
+
+.category-stat-info {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* ✅ Giảm gap xuống 4px */
+}
+
+.category-stat-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.category-stat-name {
+  font-size: 16px;
+  color: #333;
+  font-weight: 500;
+}
+
+.category-stat-count {
+  font-size: 14px;
+  color: #999;
+}
+
+.category-stat-amount {
+  font-size: 16px;
+  font-weight: 600;
+  color: #f44336;
+  margin-left: 8px; /* ✅ Thêm margin-left nhỏ để tạo khoảng cách với tên */
+}
+
+.statistics-chart {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ✅ Giảm height của pie chart */
+.statistics-chart .recharts-wrapper {
+  height: 150px !important; /* ✅ Giảm từ 200px xuống 150px */
+}
+
+.no-statistics,
+.no-chart-data {
+  text-align: center;
+  color: #999;
+  font-size: 14px;
+  padding: 40px 20px;
+}

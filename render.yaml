@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: vslim-finance-copilot
+    runtime: node
+    branch: competition/momo-2026
+    buildCommand: cd frontend-app && npm ci && VITE_DEMO=true npm run build && cd ../backend-app && yarn install --frozen-lockfile --production=false && yarn build
+    startCommand: cd backend-app && node dist/src/demo.js
+    healthCheckPath: /copilot
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: MONGODB_ENDPOINT
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: LLM_PARSE_URL
+        value: https://dazkha-phobert-multi-intent-classifier.hf.space/parse

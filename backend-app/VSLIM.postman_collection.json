@@ -1,0 +1,460 @@
+{
+	"info": {
+		"_postman_id": "47c9f58a-3ff9-4bf7-9c2d-41926a64d9b7",
+		"name": "VSLIM",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "26162638"
+	},
+	"item": [
+		{
+			"name": "GET health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/health",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET an expense",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/v1/expense/one/68b5b2b391e017f34c60bfd7",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"expense",
+						"one",
+						"68b5b2b391e017f34c60bfd7"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET many expenses",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/v1/expense/many",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"expense",
+						"many"
+					],
+					"query": [
+						{
+							"key": "user_id",
+							"value": "68b3d1ae0be9bb8228499d9f",
+							"disabled": true
+						},
+						{
+							"key": "paid_after",
+							"value": "2025-09-01",
+							"disabled": true
+						},
+						{
+							"key": "paid_before",
+							"value": "2025-09-01",
+							"disabled": true
+						},
+						{
+							"key": "type",
+							"value": "expense",
+							"disabled": true
+						},
+						{
+							"key": "_ids",
+							"value": "68b5b2b391e017f34c60bfd7,68b5b2b391e017f34c60bfd2,68b5b2b391e017f34c60bfdd",
+							"disabled": true
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CREATE new expenses",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n        \"_id\": \"68b3d6b072275996066b78cb\",\r\n        \"user_id\": \"68b3d1ae0be9bb8228499d9f\",\r\n        \"type\": \"expense\",\r\n        \"description\": \"TEST Docker\",\r\n        \"amount\": \"5000\",\r\n        \"category\": \"Ăn uống\",\r\n        \"paid_at\": \"2025-09-07T04:05:35.400Z\"\r\n    },\r\n    {\r\n        \"_id\": \"68b3d6b072275996066b78cb\",\r\n        \"user_id\": \"68b3d1ae0be9bb8228499d9f\",\r\n        \"type\": \"expense\",\r\n        \"description\": \"TEST Create 2\",\r\n        \"amount\": \"6000\",\r\n        \"category\": \"Ăn uống\",\r\n        \"paid_at\": \"2025-08-31T04:45:35.400Z\"\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/expense",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"expense"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "UPDATE an expense",
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "[\r\n    {\r\n        \"_id\": \"68b5b2b391e017f34c60bfd7\",\r\n        \"user_id\": \"68b3d1ae0be9bb8228499d9f\",\r\n        \"type\": \"expense\",\r\n        \"description\": \"TEST PUT Update\",\r\n        \"amount\": \"46000\",\r\n        \"category\": \"Ăn uống\",\r\n        \"paid_at\": \"2025-08-31T04:45:35.400Z\",\r\n        \"created_at\": \"2025-09-01T14:50:27.536Z\",\r\n        \"modified_at\": \"2025-09-01T15:21:50.368Z\"\r\n    },\r\n    {\r\n        \"_id\": \"68b412663e9e7a80b91f0cd3\",\r\n        \"user_id\": \"68b3d1ae0be9bb8228499d9f\",\r\n        \"type\": \"expense\",\r\n        \"description\": \"Uống nước ngọt test update\",\r\n        \"amount\": \"35000\",\r\n        \"category\": \"Ăn uống\",\r\n        \"paid_at\": \"2025-08-31T04:45:35.400Z\",\r\n        \"created_at\": \"2025-08-31T09:14:14.558Z\",\r\n        \"modified_at\": \"2025-08-31T09:14:14.558Z\"\r\n    }\r\n]",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/expense",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"expense"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE expenses",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"deleted_ids\": [\r\n        \"68b41195e78fc4f3dbc8957e\",\r\n        \"68b411d7401840caafdd0a14\"\r\n    ]\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/expense",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"expense"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "GET the Statistics",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/v1/statistics?paid_after=2025-08-31&paid_before=2025-09-03",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"statistics"
+					],
+					"query": [
+						{
+							"key": "paid_after",
+							"value": "2025-08-31"
+						},
+						{
+							"key": "paid_before",
+							"value": "2025-09-03"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST convert Price (test)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"text\": \"hai bãy ngàn\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/test/price",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"test",
+						"price"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST convert Date (test)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"text\": \"17 thg 05\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/test/date",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"test",
+						"date"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "POST chat",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"utterance\": \"ngày mai đổ xăng etest 20k, xóa giao dịch Docker ngày 7 tháng 9, thống kê chi tiêu toàn tháng \"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/v1/chat?user_id=68b3d1ae0be9bb8228499d9f",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"v1",
+						"chat"
+					],
+					"query": [
+						{
+							"key": "user_id",
+							"value": "68b3d1ae0be9bb8228499d9f"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "[Cloud] GET an expense",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://ec2-47-130-157-224.ap-southeast-1.compute.amazonaws.com/v1/expense/one/68b5b2b391e017f34c60bfd7",
+					"protocol": "http",
+					"host": [
+						"ec2-47-130-157-224",
+						"ap-southeast-1",
+						"compute",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"v1",
+						"expense",
+						"one",
+						"68b5b2b391e017f34c60bfd7"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "[Cloud] GET health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://ec2-47-130-157-224.ap-southeast-1.compute.amazonaws.com/health",
+					"protocol": "http",
+					"host": [
+						"ec2-47-130-157-224",
+						"ap-southeast-1",
+						"compute",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "[Cloud] POST chat",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"utterance\": \"ngày mai đổ xăng pama 20k, xóa giao dịch etest ngày mai\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://ec2-47-130-157-224.ap-southeast-1.compute.amazonaws.com/v1/chat?user_id=68b3d1ae0be9bb8228499d9f",
+					"protocol": "http",
+					"host": [
+						"ec2-47-130-157-224",
+						"ap-southeast-1",
+						"compute",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"v1",
+						"chat"
+					],
+					"query": [
+						{
+							"key": "user_id",
+							"value": "68b3d1ae0be9bb8228499d9f"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "[VSLIM] GET health",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://unwormy-heteronomously-adalberto.ngrok-free.dev/health",
+					"protocol": "https",
+					"host": [
+						"unwormy-heteronomously-adalberto",
+						"ngrok-free",
+						"dev"
+					],
+					"path": [
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "[VSLIM] POST predict",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"utterance\": \"chỉnh ăn đám hỏi tuần trước 25k thành 40k, thêm ăn sáng\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://unwormy-heteronomously-adalberto.ngrok-free.dev/parse",
+					"protocol": "https",
+					"host": [
+						"unwormy-heteronomously-adalberto",
+						"ngrok-free",
+						"dev"
+					],
+					"path": [
+						"parse"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "localhost:8000",
+			"type": "default"
+		}
+	]
+}

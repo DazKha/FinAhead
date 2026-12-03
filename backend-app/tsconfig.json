@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "pretty": true,
+    "sourceMap": true,
+    "target": "es2018",
+    "outDir": "./dist",
+    "baseUrl": "./src",
+    "paths": {},
+    "typeRoots": ["./src/types", "node_modules/@types"]
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}
