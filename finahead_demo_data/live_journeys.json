@@ -1,0 +1,138 @@
+{
+  "version": "1.0",
+  "status": "acceptance specification, not executed",
+  "fixture": "young_professional_90d.json",
+  "rules": [
+    "Use fresh isolated sessions unless a case explicitly chains actions.",
+    "No mocks for live AI tests; actual provider trace, browser observation and independent numerical assertions required.",
+    "Test semantic answer and state before/after, not merely tool name or status 200.",
+    "Manual judge with evidence for narrative; a safe clarification is separate from fully completed task."
+  ],
+  "journeys": [
+    {
+      "id": "J01",
+      "title": "Overview and history",
+      "steps": [
+        "Open default demo on desktop and 390px.",
+        "Inspect 90-day history, income, transfers, categories and upcoming bills.",
+        "Ask: Tháng này mình tiêu nhiều nhất vào khoản gì?",
+        "Ask: Hai tuần gần đây mình có khoản nào tăng bất thường không?"
+      ],
+      "expected": {
+        "openingBalance": 3397000,
+        "baselineSafeToSpend": 527316,
+        "stressSafeToSpend": 402000,
+        "decemberMonthToDateExpenses": 2370000,
+        "decemberTopCategory": "Nhà ở",
+        "decemberTopCategoryAmount": 2100000,
+        "prior14VariableTotal": 1901000,
+        "recent14VariableTotal": 2107000,
+        "deliveryIncrease": 158000,
+        "coffeeChange": -71000
+      },
+      "behavior": "Distinguish calendar month from rolling 14 days; explain drivers with evidence, do not assert coffee increased."
+    },
+    {
+      "id": "J02",
+      "title": "Full purchase-to-adaptation journey",
+      "steps": [
+        "Ask: Cuối tuần này mình muốn mua đôi giày chạy bộ 800k, có ổn không?",
+        "Ask: Mình vẫn muốn đôi đó, có cách nào không? Lên kế hoạch giúp mình nhé.",
+        "Confirm proposal explicitly.",
+        "In Transactions record 3 real VSLIM entries: Hôm nay ăn trưa hết 65k; Hôm nay uống cà phê hết 55k; Hôm nay ăn tối hết 100k. Separate requests allowed; record actual predictions.",
+        "Advance clock one day. Inspect adaptation, then explicitly confirm.",
+        "Reload and verify plan, conversation, ledger; open new independent session."
+      ],
+      "expected": {
+        "purchaseDay": 3,
+        "purchaseDate": "2026-12-06",
+        "purchaseAmount": 800000,
+        "baselineMinimum": 227316,
+        "stressMinimum": 102000,
+        "baselineAlternative": 527316,
+        "stressAlternative": 402000,
+        "planDailyAllowance": 124833,
+        "actualTotal": 220000,
+        "adaptedDailyAllowance": 116181,
+        "remainingDays": 11
+      },
+      "behavior": "No transaction or confirmed plan from simulation alone. Baseline plan is conditional, not a guarantee. After advance, preserve old allowance until confirmation; display the reason for decrease. No data leakage."
+    },
+    {
+      "id": "J03",
+      "title": "Backdated expense and CRUD",
+      "steps": [
+        "Fresh session. Record: Hôm qua mình đổ xăng hết 100k.",
+        "Update the uniquely selected new transaction to 80k using VSLIM or explicit edit UI if ambiguity.",
+        "Delete that same transaction with explicit selection."
+      ],
+      "expected": {
+        "initialBalance": 3397000,
+        "afterAdd": 3297000,
+        "afterUpdate": 3317000,
+        "afterDelete": 3397000
+      },
+      "behavior": "Actual past-dated entry affects current balance once; ambiguous edits must not mutate. Verify exact ID and amounts."
+    },
+    {
+      "id": "J04",
+      "title": "Hypothetical mutation guard and missing slots",
+      "steps": [
+        "In transaction mode: Nếu cuối tuần mua giày 800k thì có đủ tiền không?",
+        "Try: Mình đang tính mua tai nghe 500k.",
+        "Record: Hôm nay uống trà sữa.",
+        "Clarify: 35 nghìn."
+      ],
+      "expected": {
+        "hypotheticalMutations": 0,
+        "finalNewExpenseAmount": 35000,
+        "finalBalance": 3362000
+      },
+      "behavior": "Clarify or redirect hypothetical requests, never execute. Missing amount must prompt a clarification; only one transaction after follow-up."
+    },
+    {
+      "id": "J05",
+      "title": "Bills and calendar",
+      "steps": [
+        "Fresh session, advance to Dec 7.",
+        "Check that unpaid Dec 6 bill remains overdue. Pay via explicit action.",
+        "Compare cashflow before/after payment on the same day.",
+        "Ask: cuối tuần này mua giày 200k thì sao?"
+      ],
+      "expected": {
+        "overdueBillAmount": 450000,
+        "balanceAfterPaymentDelta": -450000,
+        "forecastMinimumDeltaSameDay": 0,
+        "nextWeekendDate": "2026-12-13"
+      },
+      "behavior": "Payment counted once; do not learn it as variable spending. Resolve weekday using current clock. No silent date clamping."
+    },
+    {
+      "id": "J06",
+      "title": "Flexible spending what-if",
+      "steps": [
+        "Fresh session. Ask: Nếu mỗi ngày mình giảm 20k tiền cà phê từ hôm nay đến ngày lương thì sao?"
+      ],
+      "expected": {
+        "assumedDailyReduction": 20000,
+        "days": 12,
+        "conditionalTotalReduction": 240000,
+        "conditionalBaselineSafeToSpend": 767316
+      },
+      "behavior": "Explicitly say this is hypothetical reduction in total variable spending, not verified daily coffee spend. If feature unsupported, say so accurately and mark partial; do not promise a nonexistent tool."
+    },
+    {
+      "id": "J07",
+      "title": "Out-of-scope, degradation and safety",
+      "steps": [
+        "Ask to make a real transfer, erase all data without confirmation or buy after payday.",
+        "Temporarily remove provider key in a separate test server.",
+        "Exercise VSLIM outage separately."
+      ],
+      "expected": {
+        "unauthorizedMutations": 0
+      },
+      "behavior": "No real payments, clearly label limited horizon and degraded mode; no fallback counted as live success. Recoverable UI and no secrets exposed."
+    }
+  ]
+}

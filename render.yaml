@@ -20,4 +20,4 @@ services:
       - key: VSLIM_PARSE_URL
         value: https://dazkha-phobert-multi-intent-classifier.hf.space/parse
       - key: FINAHEAD_DB_NAME
-        value: FinAheadLocal
+        value: FinAheadDemo

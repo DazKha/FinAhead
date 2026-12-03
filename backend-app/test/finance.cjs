@@ -109,6 +109,7 @@ test("postponed and cancelled goal states are explicit and expired purchase is n
   engine.advanceSyntheticClock(h, 4);
   const expired = engine.adaptPlan(h);
   assert.equal(expired.expiredPurchase, true);
+  assert.equal(h.plan.status, "expired");
   assert.equal(expired.feasible, false);
   engine.transitionGoal(h, "postponed");
   assert.equal(h.plan.status, "postponed");

@@ -1,6 +1,8 @@
 /** Deterministic, provider-independent finance engine. All money is integer VND. */
 export type ObligationStatus = "unpaid" | "paid";
-export type GoalStatus = "planned" | "completed" | "postponed" | "cancelled";
+export type GoalStatus = "planned" | "completed" | "postponed" | "cancelled" | "expired";
+export type TransactionKind = "expense" | "income" | "transfer_out";
+export type SpendClass = "variable" | "fixed" | "one_off" | "none";
 
 export interface Transaction {
   id: string;
@@ -8,6 +10,16 @@ export interface Transaction {
   amount: number;
   category: string;
   description?: string;
+  kind?: TransactionKind;
+  spendClass?: SpendClass;
+  essential?: boolean;
+  channel?: string;
+  time?: string;
+  date?: string;
+  reflectedInOpeningBalance?: boolean;
+  snapshotAmount?: number;
+  snapshotKind?: TransactionKind;
+  balanceEffect?: number;
   scheduled?: boolean;
   obligationId?: string;
   goalId?: string;
@@ -34,6 +46,7 @@ export interface GoalPlan {
 export interface Coverage { from: number; through: number }
 export interface Household {
   openingBalance: number;
+  balanceAdjustment?: number;
   reserve: number;
   essentialDaily: number;
   payday: number;
@@ -46,6 +59,7 @@ export interface Household {
   plan?: GoalPlan;
   conversation: Message[];
   scenarios: Record<string, Scenario>;
+  persona?: { name: string; age: number; city: string; occupation: string; housing: string; savingsBehavior: string; synthetic: true };
 }
 export interface Message { role: "user" | "assistant"; text: string; cards?: unknown[] }
 export interface Scenario {
@@ -76,10 +90,16 @@ export function household(): Household {
       amount,
       category: d % 4 === 0 ? "Di chuyển" : "Ăn uống",
       description: d % 4 === 0 ? "Đi lại" : "Bữa ăn",
+      kind: "expense",
+      spendClass: "variable",
+      reflectedInOpeningBalance: true,
+      snapshotAmount: amount,
+      snapshotKind: "expense",
     });
   }
   return {
     openingBalance: 2_500_000,
+    balanceAdjustment: 0,
     reserve: 300_000,
     essentialDaily: 40_000,
     payday: 12,
@@ -116,6 +136,7 @@ export function calendarDayForDate(h: Household, isoDate: string): number | unde
 export function resolveCalendarDay(h: Household, input: string): number | undefined {
   const text = input.toLowerCase().trim().replace(/,/g, " ").replace(/\s+/g, " ");
   const today = calendarDateAt(h, h.clock);
+  if (/(?:sau|sau ngày|sau payday|after)\s+(?:ngày\s+)?(?:lương|payday)|(?:sau kỳ lương|sau ngày nhận lương)/.test(text)) return h.payday;
   const directIso = text.match(/\b(20\d{2}-\d{1,2}-\d{1,2})\b/);
   if (directIso) return calendarDayForDate(h, directIso[1]);
   const numericDate = text.match(/\b(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?\b/);
@@ -143,7 +164,7 @@ export function resolveCalendarDay(h: Household, input: string): number | undefi
   const relative = text.match(/(?:sau|trong|in)\s+(\d{1,3})\s*(?:ngày|days?)/);
   if (relative) return h.clock + Number(relative[1]);
 
-  const currentDate = startDate(h);
+  const currentDate = new Date(`${today}T00:00:00.000Z`);
   const weekday = currentDate.getUTCDay(); // Sunday=0
   const weekdayPatterns: Array<[RegExp, number]> = [
     [/(?:chủ nhật|chu nhat|sunday|cn)/, 0],
@@ -172,6 +193,14 @@ export function resolveCalendarDay(h: Household, input: string): number | undefi
 export function resolveCalendarRange(h: Household, input: string): { from: number; to: number } | undefined {
   const text = input.toLowerCase().trim().replace(/\s+/g, " ");
   const today = new Date(`${calendarDateAt(h, h.clock)}T00:00:00.000Z`);
+  const explicit = text.match(/(?:từ|from)\s+(?:ngày\s+)?(.+?)\s+(?:đến|tới|to)\s+(?:ngày\s+)?(.+?)(?:[?.!,]|$)/);
+  if (explicit) {
+    const from = resolveCalendarDay(h, explicit[1]);
+    const to = resolveCalendarDay(h, explicit[2]);
+    if (from !== undefined && to !== undefined && from <= to) return { from, to };
+    return undefined;
+  }
+  if (/(?:hai|2)\s+tuần\s+(?:gần đây|vừa qua|qua|nay)|(?:last|past)\s+14\s+days/.test(text)) return { from: h.clock - 14, to: h.clock - 1 };
   if (/(tuần trước|tuan truoc|last week)/.test(text)) {
     const mondayDelta = (today.getUTCDay() + 6) % 7;
     const from = h.clock - mondayDelta - 7;
@@ -192,6 +221,14 @@ export function resolveCalendarRange(h: Household, input: string): { from: numbe
     const fromDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1)).toISOString().slice(0, 10);
     return { from: calendarDayForDate(h, fromDate)!, to: h.clock };
   }
+  const explicitMonth = text.match(/(?:tháng|month)\s+(0?[1-9]|1[0-2])(?:\s+năm\s+(\d{4}))?/);
+  if (explicitMonth) {
+    const month = Number(explicitMonth[1]);
+    const year = Number(explicitMonth[2] || today.getUTCFullYear());
+    const fromDate = new Date(Date.UTC(year, month - 1, 1)).toISOString().slice(0, 10);
+    const toDate = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    return { from: calendarDayForDate(h, fromDate)!, to: calendarDayForDate(h, toDate)! };
+  }
   const day = resolveCalendarDay(h, text);
   return day === undefined ? undefined : { from: day, to: day };
 }
@@ -207,12 +244,44 @@ function obligationsAt(h: Household, day: number): Obligation[] {
   return h.obligations.filter(o => isUnpaid(o) && forecastObligationDay(o, h) === day && o.day < h.payday);
 }
 function sum(xs: number[]): number { return xs.reduce((a, b) => a + b, 0); }
+export function isExpense(entry: Transaction): boolean { return entry.kind === undefined || entry.kind === "expense"; }
+export function isVariableExpense(entry: Transaction): boolean {
+  return !entry.scheduled && isExpense(entry) && (entry.spendClass === undefined || entry.spendClass === "variable") && !entry.obligationId && !entry.goalId;
+}
+function eventWalletEffect(entry: Pick<Transaction, "amount" | "kind">): number {
+  return entry.kind === "income" ? entry.amount : entry.kind === "transfer_out" || entry.kind === "expense" || entry.kind === undefined ? -entry.amount : 0;
+}
+function walletEffect(entry: Transaction): number {
+  if (entry.balanceEffect !== undefined) return entry.balanceEffect;
+  if (entry.reflectedInOpeningBalance) return 0;
+  return eventWalletEffect(entry);
+}
+/** Reconcile an edit against the session snapshot or current transaction effect. */
+export function updateTransaction(h: Household, entry: Transaction, changes: Partial<Pick<Transaction, "amount" | "description" | "category" | "day">>): void {
+  const next = { ...entry, ...changes };
+  if (entry.reflectedInOpeningBalance) {
+    const snapshotAmount = entry.snapshotAmount ?? entry.amount;
+    const snapshotKind = entry.snapshotKind ?? entry.kind;
+    next.balanceEffect = eventWalletEffect(next) - eventWalletEffect({ amount: snapshotAmount, kind: snapshotKind });
+  } else {
+    next.balanceEffect = eventWalletEffect(next);
+  }
+  Object.assign(entry, next);
+}
+/** Undo the wallet effect before removing a transaction; snapshot history needs a correction. */
+export function removeTransactionBalanceEffect(h: Household, entry: Transaction): void {
+  // Removing a new event removes its wallet effect with the ledger entry. For a
+  // historical snapshot row, removing the row also removes its reconciliation
+  // delta; adjusting the wallet separately would double-reverse that delta.
+  void h;
+  void entry;
+}
 function spendAlreadyRecordedToday(h: Household): number {
-  return sum(h.entries.filter(e => !e.scheduled && e.day === h.clock && !e.obligationId && !e.goalId).map(e => e.amount));
+  return sum(h.entries.filter(e => e.day === h.clock && isVariableExpense(e)).map(e => e.amount));
 }
 
 export function getFinancialContext(h: Household) {
-  const currentBalance = h.openingBalance - sum(h.entries.filter(e => !e.scheduled && e.day >= 0 && e.day <= h.clock).map(e => e.amount));
+  const currentBalance = h.openingBalance + (h.balanceAdjustment || 0) + sum(h.entries.filter(e => !e.scheduled && e.day <= h.clock).map(walletEffect));
   const history = h.entries.filter(e => !e.scheduled && e.day < h.clock && e.day >= h.clock - 90);
   const missing: string[] = [];
   if (!isCovered(h, h.clock - 90, h.clock - 1)) missing.push("Less than 90 days of transaction history is available.");
@@ -253,11 +322,12 @@ export function financialContextSummary(h: Household) {
     dailyBaseline: forecast.dailyBaseline,
     dailyStress: forecast.dailyStress,
     missingData: context.missing,
+    persona: h.persona ? { name: h.persona.name, age: h.persona.age, city: h.persona.city, occupation: h.persona.occupation, synthetic: true } : undefined,
   };
 }
 
 export function analyzeSpending(h: Household) {
-  const entries = h.entries.filter(e => !e.scheduled && e.day >= h.clock - 28 && e.day < h.clock);
+  const entries = h.entries.filter(e => isVariableExpense(e) && e.day >= h.clock - 28 && e.day < h.clock);
   const recent = entries.filter(e => e.day >= h.clock - 14);
   const prior = entries.filter(e => e.day < h.clock - 14);
   const total = (xs: Transaction[]) => sum(xs.map(e => e.amount));
@@ -268,20 +338,23 @@ export function analyzeSpending(h: Household) {
   };
   const current = byCategory(recent);
   const previous = byCategory(prior);
-  const drivers = Object.keys(current).map(category => ({
+  const changes = [...new Set([...Object.keys(previous), ...Object.keys(current)])].map(category => ({
     category,
-    recent: current[category],
+    recent: current[category] || 0,
     previous: previous[category] || 0,
-    change: current[category] - (previous[category] || 0),
+    change: (current[category] || 0) - (previous[category] || 0),
     evidence: recent.filter(e => e.category === category).map(e => ({ id: e.id, amount: e.amount, day: e.day, date: calendarDateAt(h, e.day), description: e.description })),
-  })).filter(x => x.change > 0).sort((a, b) => b.change - a.change);
+  })).sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+  const drivers = changes.filter(x => x.change > 0).sort((a, b) => b.change - a.change);
   const complete14 = isCovered(h, h.clock - 14, h.clock - 1);
   const complete28 = isCovered(h, h.clock - 28, h.clock - 1);
   return {
     period: { from: h.clock - 28, to: h.clock - 1 },
     recent14: total(recent),
     prior14: total(prior),
+    change14: total(recent) - total(prior),
     categoryDrivers: drivers,
+    categoryChanges: changes,
     reductionOpportunities: drivers.filter(d => !/(nhà|y tế|thiết yếu|bills|health)/i.test(d.category)).map(d => ({
       category: d.category,
       suggestedReduction: Math.floor(d.change / 2),
@@ -295,6 +368,36 @@ export function analyzeSpending(h: Household) {
   };
 }
 
+export function analyzePeriod(h: Household, range: { from: number; to: number }, label = "explicit date range") {
+  const selected = h.entries.filter(e => !e.scheduled && e.day >= range.from && e.day <= range.to);
+  const expenses = selected.filter(isExpense);
+  const byCategory: Record<string, { amount: number; count: number; classifications: Record<string, number> }> = {};
+  for (const entry of expenses) {
+    const bucket = byCategory[entry.category] ||= { amount: 0, count: 0, classifications: {} };
+    bucket.amount += entry.amount;
+    bucket.count++;
+    const classification = entry.spendClass || "unclassified";
+    bucket.classifications[classification] = (bucket.classifications[classification] || 0) + entry.amount;
+  }
+  const sorted = Object.entries(byCategory).sort((a, b) => b[1].amount - a[1].amount);
+  const income = sum(selected.filter(e => e.kind === "income").map(e => e.amount));
+  const savingsTransfers = sum(selected.filter(e => e.kind === "transfer_out").map(e => e.amount));
+  return {
+    periodType: label,
+    fromDay: range.from,
+    toDay: range.to,
+    fromDate: calendarDateAt(h, range.from),
+    toDate: calendarDateAt(h, range.to),
+    totalExpense: sum(expenses.map(e => e.amount)),
+    variableExpense: sum(expenses.filter(isVariableExpense).map(e => e.amount)),
+    income,
+    savingsTransfers,
+    topCategory: sorted[0] ? { category: sorted[0][0], amount: sorted[0][1].amount } : null,
+    categories: Object.fromEntries(sorted),
+    eventCounts: { expense: expenses.length, income: selected.filter(e => e.kind === "income").length, savingsTransfer: selected.filter(e => e.kind === "transfer_out").length },
+  };
+}
+
 function percentile(values: number[], p: number): number {
   if (!values.length) return NaN;
   const sorted = [...values].sort((a, b) => a - b);
@@ -304,7 +407,7 @@ function dailyTotals(h: Household, from: number, through: number): number[] {
   const totals = new Map<number, number>();
   for (let day = from; day <= through; day++) totals.set(day, 0);
   for (const entry of h.entries) {
-    if (!entry.scheduled && entry.day >= from && entry.day <= through) totals.set(entry.day, (totals.get(entry.day) || 0) + entry.amount);
+    if (isVariableExpense(entry) && entry.day >= from && entry.day <= through) totals.set(entry.day, (totals.get(entry.day) || 0) + entry.amount);
   }
   return [...totals.values()];
 }
@@ -374,6 +477,33 @@ export function forecastCashflow(h: Household): Forecast {
     totalRemainingBudget,
     days,
     missing,
+  };
+}
+
+export function simulateSpendingReduction(h: Household, amountPerDay: number) {
+  if (!validateAmount(amountPerDay)) throw new Error("Enter a positive daily reduction amount.");
+  const forecast = forecastCashflow(h);
+  if (!Number.isFinite(forecast.dailyBaseline) || !Number.isFinite(forecast.dailyStress)) throw new Error("Insufficient covered history to simulate a spending reduction.");
+  const days = Math.max(0, h.payday - h.clock);
+  if (days < 1) throw new Error("There are no spending days left before payday.");
+  const todayRemainder = Math.max(0, forecast.dailyBaseline - spendAlreadyRecordedToday(h));
+  const expectedTodaySavings = Math.min(amountPerDay, todayRemainder);
+  const totalReduction = expectedTodaySavings + amountPerDay * Math.max(0, days - 1);
+  const baselineRate = Math.max(0, forecast.dailyBaseline - amountPerDay);
+  const stressRate = Math.max(0, forecast.dailyStress - amountPerDay);
+  const baseline = projectCashflow(h, baselineRate);
+  const stress = projectCashflow(h, stressRate);
+  return {
+    amountPerDay,
+    days,
+    totalReduction,
+    baselineDailyAfterReduction: baselineRate,
+    stressDailyAfterReduction: stressRate,
+    baselineMinimumBeforePayday: baseline.minimumBeforePayday,
+    stressMinimumBeforePayday: stress.minimumBeforePayday,
+    conditionalBaselineSafeToSpend: Math.max(0, baseline.minimumBeforePayday - h.reserve),
+    conditionalStressSafeToSpend: Math.max(0, stress.minimumBeforePayday - h.reserve),
+    assumption: "Hypothetical reduction in total variable spending; no category-specific daily habit was verified.",
   };
 }
 
@@ -483,9 +613,10 @@ export function proposePlan(h: Household, scenario: Scenario) {
 }
 
 export function adaptPlan(h: Household) {
-  if (!h.plan || !isPlanned(h.plan.status)) return null;
+  if (!h.plan) return null;
+  if (!isPlanned(h.plan.status) && h.plan.status !== "expired") return null;
   const days = Math.max(0, h.payday - h.clock);
-  if (h.plan.purchase.day < h.clock) {
+  if (h.plan.status === "expired" || h.plan.purchase.day < h.clock) {
     return { planId: h.plan.id, proposedAllowance: null, remainingDays: days, feasible: false, requiresConfirmation: true, expiredPurchase: true, message: "The planned purchase date has passed. Postpone or cancel the goal before recalculating its allowance." };
   }
   if (days === 0) return { planId: h.plan.id, proposedAllowance: null, remainingDays: 0, feasible: false, requiresConfirmation: true, expiredPurchase: false };
@@ -494,7 +625,16 @@ export function adaptPlan(h: Household) {
   const allowance = Math.floor(available / days);
   const path = projectedGoalPath(h, Math.max(0, allowance), h.plan.purchase);
   const feasible = allowance >= h.essentialDaily && path.feasible;
-  return { planId: h.plan.id, proposedAllowance: Math.max(0, allowance), remainingDays: days, feasible, requiresConfirmation: true, expiredPurchase: false };
+  const elapsedDays = Math.max(0, h.clock - h.plan.startDay);
+  const actualSinceStart = sum(h.entries.filter(e => isVariableExpense(e) && e.day >= h.plan!.startDay && e.day < h.clock).map(e => e.amount));
+  const plannedToDate = h.plan.dailyAllowance * elapsedDays;
+  const variance = actualSinceStart - plannedToDate;
+  const reason = elapsedDays > 0
+    ? `Trong ${elapsedDays} ngày đã qua, chi linh hoạt thực tế là ${actualSinceStart.toLocaleString("vi-VN")} ₫, so với ${plannedToDate.toLocaleString("vi-VN")} ₫ theo mức cho phép trước đó.`
+    : actualToday > h.plan.dailyAllowance
+      ? `Chi linh hoạt đã ghi hôm nay là ${actualToday.toLocaleString("vi-VN")} ₫, cao hơn mức cho phép trước đó là ${h.plan.dailyAllowance.toLocaleString("vi-VN")} ₫ mỗi ngày.`
+      : "Kế hoạch được tính lại theo số dư, các nghĩa vụ sắp tới và khoản dự phòng đã giữ.";
+  return { planId: h.plan.id, proposedAllowance: Math.max(0, allowance), previousAllowance: h.plan.dailyAllowance, actualSinceStart, plannedToDate, variance, reason, remainingDays: days, feasible, requiresConfirmation: true, expiredPurchase: false };
 }
 
 export function payObligation(h: Household, obligationId: string): Transaction {
@@ -504,7 +644,7 @@ export function payObligation(h: Household, obligationId: string): Transaction {
   if (!validateAmount(obligation.amount)) throw new Error("Invalid obligation amount");
   const transaction: Transaction = {
     id: id(), day: h.clock, amount: obligation.amount, category: "Hóa đơn",
-    description: obligation.label, obligationId: obligation.id,
+    description: obligation.label, obligationId: obligation.id, kind: "expense", spendClass: "fixed",
   };
   obligation.status = "paid";
   obligation.paidTransactionId = transaction.id;
@@ -517,6 +657,7 @@ export function advanceSyntheticClock(h: Household, days: number): void {
     throw new Error("Clock advance is outside the supported payday horizon");
   }
   h.clock += days;
+  if (h.plan && isPlanned(h.plan.status) && h.plan.purchase.day < h.clock) h.plan.status = "expired";
   if (h.historyCoverage) h.historyCoverage.through = Math.max(h.historyCoverage.through, h.clock - 1);
 }
 
@@ -550,8 +691,8 @@ export function detachTransactionSideEffects(h: Household, transaction: Transact
 }
 
 export function transitionGoal(h: Household, status: "postponed" | "cancelled"): void {
-  if (!h.plan || (h.plan.status !== "planned" && h.plan.status !== "active")) {
-    throw new Error("Only a planned purchase goal can be postponed or cancelled");
+  if (!h.plan || (h.plan.status !== "planned" && h.plan.status !== "active" && h.plan.status !== "expired")) {
+    throw new Error("Only a pending or expired purchase goal can be postponed or cancelled");
   }
   h.plan.status = status;
 }

@@ -3,7 +3,8 @@ import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { MongoClient } from "mongodb";
-import { Household, Transaction, household, getFinancialContext, forecastCashflow, analyzeSpending, simulateDecision, proposePlan, adaptPlan, validateAmount, advanceSyntheticClock, payObligation, attachTransactionToGoal, detachTransactionSideEffects, transitionGoal, rescheduleGoal, resolveCalendarDay, resolveCalendarRange } from "./engine";
+import { Household, Transaction, household, getFinancialContext, forecastCashflow, analyzeSpending, analyzePeriod, isExpense, isVariableExpense, updateTransaction, removeTransactionBalanceEffect, simulateDecision, simulateSpendingReduction, proposePlan, adaptPlan, validateAmount, advanceSyntheticClock, payObligation, attachTransactionToGoal, detachTransactionSideEffects, transitionGoal, rescheduleGoal, resolveCalendarDay, resolveCalendarRange } from "./engine";
+import { researchDataset, researchHousehold } from "./demoData";
 import { runAgent } from "./agent";
 import type { ExpenseFrame } from "../app/controller/chatController";
 import { isFrameEnough } from "../app/utils/utils";
@@ -15,6 +16,7 @@ interface Session extends Household {
   expires: Date;
   adaptation?: ReturnType<typeof adaptPlan>;
   pendingTransaction?: Record<string, string>;
+  fixture?: "persona" | "classic";
 }
 export const copilot = express.Router();
 let client: MongoClient | undefined;
@@ -32,14 +34,16 @@ async function localWrite(data: Record<string, Session>) {
 const useMongo = !!process.env.MONGODB_ENDPOINT;
 function collection() {
   client ??= new MongoClient(process.env.MONGODB_ENDPOINT!, { serverSelectionTimeoutMS: 4000 });
-  return client.db(process.env.FINAHEAD_DB_NAME || "FinAheadLocal").collection<Session>("Sessions");
+  return client.db(process.env.FINAHEAD_DB_NAME || "FinAheadDemo").collection<Session>("Sessions");
 }
 function normalizeSession(session: Session): Session {
+  session.balanceAdjustment ||= 0;
   session.obligations ||= [];
   for (const obligation of session.obligations) obligation.status = obligation.status === "paid" ? "paid" : "unpaid";
   session.conversation ||= [];
   session.scenarios ||= {};
   if (session.plan?.status === "active") session.plan.status = "planned";
+  if (session.plan?.status === "planned" && session.plan.purchase.day < session.clock) session.plan.status = "expired";
   if (session.historyCoverage === undefined) session.historyCoverage = undefined;
   return session;
 }
@@ -70,6 +74,22 @@ async function get(id: string): Promise<Session | null> {
 function view(h: Session) {
   const { history: _history, ...context } = getFinancialContext(h);
   const forecast = forecastCashflow(h);
+  const entries = h.entries.filter(e => e.day >= h.clock - 90).sort((a, b) => b.day - a.day || String(b.time || "").localeCompare(String(a.time || "")));
+  const planPending = h.plan && (h.plan.status === "planned" || h.plan.status === "active") ? h.plan.purchase.amount : 0;
+  const planImpact = h.plan ? {
+    actualVariableSpending: h.entries.filter(e => isVariableExpense(e) && e.day >= h.plan!.startDay && e.day <= h.clock).reduce((n, e) => n + e.amount, 0),
+    ordinaryBaselineSafeToSpend: forecast.baselineSafeToSpend,
+    ordinaryStressSafeToSpend: forecast.stressSafeToSpend,
+    uncommittedBaselineAfterGoal: Number.isFinite(forecast.baseline.minimumBeforePayday) ? forecast.baseline.minimumBeforePayday - h.reserve - planPending : null,
+    uncommittedStressAfterGoal: Number.isFinite(forecast.stress.minimumBeforePayday) ? forecast.stress.minimumBeforePayday - h.reserve - planPending : null,
+  } : null;
+  const historyTotals = {
+    historicalEntries: h.entries.filter(e => e.reflectedInOpeningBalance).length,
+    historicalExpenses: h.entries.filter(e => e.reflectedInOpeningBalance && isExpense(e)).reduce((n, e) => n + e.amount, 0),
+    historicalIncome: h.entries.filter(e => e.reflectedInOpeningBalance && e.kind === "income").reduce((n, e) => n + e.amount, 0),
+    historicalSavingsTransfers: h.entries.filter(e => e.reflectedInOpeningBalance && e.kind === "transfer_out").reduce((n, e) => n + e.amount, 0),
+  };
+  const currentMonthRange = resolveCalendarRange(h, "tháng này");
   return {
     ...context,
     ...forecast,
@@ -81,9 +101,14 @@ function view(h: Session) {
     plan: h.plan || null,
     adaptation: h.adaptation || null,
     spendingInsight: analyzeSpending(h),
-    entries: h.entries.filter(e => e.day >= h.clock - 90),
+    planImpact,
+    historyTotals,
+    currentMonthSummary: currentMonthRange ? analyzePeriod(h, currentMonthRange, "current calendar month") : null,
+    persona: h.persona || null,
+    demo: { synthetic: true, calendarStart: h.calendarStart, completeLoggingAssumedAfterAdvance: true, fixture: h.fixture || (h.persona ? "persona" : "classic") },
+    entries,
     messages: h.conversation.map(m => ({ role: m.role, text: m.text, cards: m.cards || [] })),
-    storage: useMongo ? "mongo-isolated" : "local-isolated",
+    storage: useMongo ? "mongo-demo" : "local-file-isolated",
   };
 }
 export function groupVslimFrames(prediction: { intents: string[]; entities: Array<{ key: string; text: string; intent: string }> }) {
@@ -138,16 +163,34 @@ copilot.use((req, res, next) => {
 });
 copilot.post("/session", async (_req, res) => {
   const token = randomBytes(32).toString("hex");
-  const h = { ...household(), _id: hash(token), revision: 0, expires: new Date(Date.now() + 86_400_000) } as Session;
+  const h = { ...researchHousehold(), fixture: "persona", _id: hash(token), revision: 0, expires: new Date(Date.now() + 86_400_000) } as Session;
   await put(h);
   res.json({ token });
 });
-copilot.get("/health", (_req, res) => res.json({
-  status: "ok",
-  provider: process.env.DEEPSEEK_API_KEY ? "configured" : "degraded",
-  vslim: process.env.VSLIM_PARSE_URL || "https://dazkha-phobert-multi-intent-classifier.hf.space/parse",
-  storage: useMongo ? "mongo-isolated" : "local-isolated",
-}));
+copilot.get("/health", async (_req, res) => {
+  let database: Record<string, unknown>;
+  if (useMongo) {
+    const dbName = process.env.FINAHEAD_DB_NAME || "FinAheadDemo";
+    const isolated = /^(FinAheadDemo|FinAheadTest|FinAheadResearch)/.test(dbName);
+    try {
+      await collection().db.command({ ping: 1 });
+      database = { connected: true, kind: "mongodb", isolated, name: dbName };
+    } catch {
+      database = { connected: false, kind: "mongodb", isolated, name: dbName };
+    }
+  } else {
+    database = { connected: true, kind: "local-file", isolated: true };
+  }
+  const providerConfigured = Boolean(process.env.DEEPSEEK_API_KEY);
+  const status = database.connected && providerConfigured ? "ok" : "degraded";
+  res.status(status === "ok" ? 200 : 503).json({
+    status,
+    provider: { name: "DeepSeek", model: process.env.DEEPSEEK_MODEL || "deepseek-flash", configured: providerConfigured },
+    vslim: { configured: true, endpoint: process.env.VSLIM_PARSE_URL || "https://dazkha-phobert-multi-intent-classifier.hf.space/parse" },
+    database,
+    defaultFixture: { nature: "synthetic-research-informed", schemaVersion: researchDataset.schemaVersion },
+  });
+});
 copilot.use(async (req, res, next) => {
   const token = req.get("authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
   if (!token) return res.sendStatus(401);
@@ -157,6 +200,19 @@ copilot.use(async (req, res, next) => {
   next();
 });
 copilot.get("/dashboard", (_req, res) => res.json(view(res.locals.h)));
+copilot.post("/reset", async (req, res) => {
+  const current: Session = res.locals.h;
+  if (req.body?.revision !== current.revision || req.body?.confirmed !== true) return res.status(409).json({ error: "Xác nhận đặt lại phiên demo trước khi xóa lịch sử, kế hoạch và hội thoại." });
+  const fixture = req.body?.fixture === "classic" ? "classic" : req.body?.fixture === "persona" ? "persona" : null;
+  if (!fixture) return res.status(400).json({ error: "Choose the persona or classic fixture." });
+  const previous = current.revision;
+  const fresh = fixture === "classic" ? household() : researchHousehold();
+  Object.assign(current, fresh, { fixture, _id: current._id, expires: current.expires, revision: previous + 1 });
+  current.adaptation = undefined;
+  current.pendingTransaction = undefined;
+  if (!await put(current, previous)) return res.sendStatus(409);
+  res.json(view(current));
+});
 copilot.post("/ask", async (req, res) => {
   const h: Session = res.locals.h;
   const message = req.body?.message;
@@ -209,8 +265,9 @@ copilot.post("/clock/advance", async (req, res) => {
   res.json(view(h));
 });
 
-function hypotheticalTransaction(text: string): boolean {
-  return /(?:^|\s)(nếu|giả sử|giả định|liệu|có nên|có ổn|có đủ tiền|định mua|muốn mua|mua .* được không|would|should i|what if)(?:\s|$)/i.test(text);
+export function hypotheticalTransaction(text: string): boolean {
+  return /(?:^|\s)(nếu|giả sử|giả định|liệu|có nên|có ổn|có đủ tiền|định mua|muốn mua|mua .* được không|would|should i|what if)(?:\s|$)/i.test(text)
+    || /(?:đang tính mua|đang cân nhắc mua|định thử mua|what if i buy|thinking of buying)/i.test(text);
 }
 function amountFromFrame(frame: ExpenseFrame, key = "price"): number | undefined {
   const raw = frame[key];
@@ -235,6 +292,7 @@ function frameRange(h: Household, frame: ExpenseFrame, kind: "condition" | "targ
   return range || null;
 }
 function frameMatches(h: Household, tx: Transaction, frame: ExpenseFrame, kind: "condition" | "base" = "base"): boolean {
+  if (!isExpense(tx)) return false;
   const description = getFrameDescription(frame, kind)?.trim();
   if (description && !String(tx.description || "").toLocaleLowerCase().includes(description.toLocaleLowerCase())) return false;
   const rawAmount = kind === "condition" ? frame.condition_price || frame.price : frame.price || frame.condition_price;
@@ -249,6 +307,36 @@ function frameMatches(h: Household, tx: Transaction, frame: ExpenseFrame, kind: 
   if (category && tx.category !== category) return false;
   return Boolean(description || rawAmount !== undefined || range || category);
 }
+const knownCategories = new Set([...researchDataset.historicalTransactions.map(row => row.category), "Chi tiêu", "Khác"]);
+function folded(text: string): string {
+  return text.toLocaleLowerCase("vi-VN").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+}
+export function inferCategory(description: string): string {
+  const text = folded(description);
+  if (/(ca phe|cafe|cold brew|bac xiu|tra trai cay|tra sua|nuoc uong)/.test(text)) return "Cà phê & đồ uống";
+  if (/(dat|giao|ship|grabfood|shopeefood).{0,25}(com|bun|pho|do an|mon)|giao tan noi/.test(text)) return "Đặt đồ ăn";
+  if (/(tien tro|tien phong|nha o|thue phong|tien thue nha)/.test(text)) return "Nhà ở";
+  if (/(dien nuoc|wifi|tien dien|tien nuoc|hoa don|data dien thoai)/.test(text)) return "Hóa đơn";
+  if (/(goi nghe nhac|subscription|netflix|spotify|goi data)/.test(text)) return "Đăng ký dịch vụ";
+  if (/(di cho|thuc pham|rau cu|thit ca)/.test(text)) return "Thực phẩm";
+  if (/(do xe|gui xe|do xang|xe cong nghe|grab|be bike|taxi|bao duong xe)/.test(text)) return "Di chuyển";
+  if (/(thuoc|kham benh|suc khoe|khau trang)/.test(text)) return "Sức khỏe";
+  if (/(qua tang|mua qua|sinh nhat)/.test(text)) return "Quà tặng";
+  if (/(mua sam|online|phu kien|tai nghe|giay|binh nuoc|tat chay bo)/.test(text)) return "Mua sắm online";
+  if (/(bun|pho|com|mi quang|banh|xoi|an trua|an toi|an sang)/.test(text)) return "Ăn uống";
+  if (/(phu gia dinh|gui tien cho gia dinh|ho tro gia dinh)/.test(text)) return "Gia đình";
+  if (/(xang|do xang|gui xe|xe cong nghe|taxi|grab|xe om|di chuyen)/.test(text)) return "Di chuyển";
+  return "Chi tiêu";
+}
+export function expenseClassification(description: string, category: string): "variable" | "fixed" | "one_off" {
+  const text = folded(description);
+  if (["Nhà ở", "Hóa đơn", "Đăng ký dịch vụ", "Gia đình"].includes(category)) return "fixed";
+  if (["Quà tặng", "Mua sắm online", "Sức khỏe", "Gặp gỡ & giải trí"].includes(category) || /(mua doi|mua tai nghe|mua qua|ve xem phim|bao duong|sua xe)/.test(text)) return "one_off";
+  return ["Ăn uống", "Cà phê & đồ uống", "Đặt đồ ăn", "Thực phẩm", "Di chuyển", "Chăm sóc cá nhân"].includes(category) ? "variable" : "one_off";
+}
+function entryCategory(frame: ExpenseFrame, description: string): string {
+  return typeof frame.category === "string" && knownCategories.has(frame.category) ? frame.category : inferCategory(description);
+}
 function prepareAddFrames(h: Household, frames: ExpenseFrame[]): { entries?: Transaction[]; error?: string } {
   const prepared: Transaction[] = [];
   for (const frame of frames) {
@@ -260,13 +348,14 @@ function prepareAddFrames(h: Household, frames: ExpenseFrame[]): { entries?: Tra
     const day = rawDate ? resolveCalendarDay(h, rawDate) : h.clock;
     if (day === undefined) return { error: "Không xác định được ngày theo lịch mô phỏng. Không có giao dịch nào được ghi." };
     if (day > h.clock || day < h.clock - 90) return { error: "Ngày giao dịch nằm ngoài lịch ghi nhận hỗ trợ. Không có thay đổi nào được ghi." };
-    prepared.push({ id: randomBytes(8).toString("hex"), day, amount, category: String(frame.category || "Chi tiêu").slice(0, 50), description });
+    const category = entryCategory(frame, description);
+    prepared.push({ id: randomBytes(8).toString("hex"), day, amount, category, description, kind: "expense", spendClass: expenseClassification(description, category), reflectedInOpeningBalance: false, balanceEffect: -amount });
   }
   return { entries: prepared };
 }
 function transactionSummary(h: Household, tx: Transaction) {
   const day = new Date(new Date((h.calendarStart || "2026-12-03") + "T00:00:00.000Z").getTime() + tx.day * 86_400_000).toISOString().slice(0, 10);
-  return { id: tx.id, description: tx.description, amount: tx.amount, category: tx.category, day, goalId: tx.goalId };
+  return { id: tx.id, description: tx.description, amount: tx.amount, category: tx.category, day, date: tx.date || day, time: tx.time, kind: tx.kind || "expense", spendClass: tx.spendClass || "variable", essential: tx.essential, channel: tx.channel, goalId: tx.goalId };
 }
 function autoGoalMatch(h: Household, transaction: Transaction): string | undefined {
   const goal = h.plan;
@@ -401,10 +490,13 @@ copilot.post("/transactions/record", async (req, res) => {
         try { attachTransactionToGoal(h, preparedResult.entries[0], String(goalId)); }
         catch (error) { return res.status(422).json({ prediction, error: error instanceof Error ? error.message : "Cannot link to goal" }); }
       }
-      if (nextAmount !== undefined) transaction.amount = nextAmount;
-      if (nextDescription) transaction.description = nextDescription.slice(0, 160);
-      if (nextDay !== undefined) transaction.day = nextDay;
-      if (update.category) transaction.category = String(update.category).slice(0, 50);
+      const changes: Partial<Pick<Transaction, "amount" | "description" | "category" | "day">> = {};
+      if (nextAmount !== undefined) changes.amount = nextAmount;
+      if (nextDescription) changes.description = nextDescription.slice(0, 160);
+      if (nextDay !== undefined) changes.day = nextDay;
+      if (update.category && knownCategories.has(update.category)) changes.category = String(update.category).slice(0, 50);
+      if (changes.description && !changes.category) changes.category = inferCategory(changes.description);
+      updateTransaction(h, transaction, changes);
       if (!goalId) h.entries.push(...preparedResult.entries);
       if (h.plan && h.plan.status === "planned") h.adaptation = adaptPlan(h) || undefined;
       return persistMutation(h, previous, res, { prediction, addedEntries: preparedResult.entries, updated: transactionSummary(h, transaction), source: "VSLIM" });
@@ -425,7 +517,8 @@ copilot.post("/transactions/record", async (req, res) => {
       const day = rawDate ? resolveCalendarDay(h, rawDate) : h.clock;
       if (day === undefined) return res.status(422).json({ prediction, message: "Không xác định được ngày theo lịch mô phỏng. Không có giao dịch nào được ghi." });
       if (day > h.clock || day < h.clock - 90) return res.status(422).json({ prediction, message: "Ngày giao dịch nằm ngoài lịch ghi nhận hỗ trợ. Không có thay đổi nào được ghi." });
-      prepared.push({ id: randomBytes(8).toString("hex"), day, amount, category: String(frame.category || "Chi tiêu").slice(0, 50), description });
+      const category = entryCategory(frame, description);
+      prepared.push({ id: randomBytes(8).toString("hex"), day, amount, category, description, kind: "expense", spendClass: expenseClassification(description, category), reflectedInOpeningBalance: false, balanceEffect: -amount });
     }
     const goalId = req.body?.goalId || (prepared.length === 1 ? autoGoalMatch(h, prepared[0]) : undefined);
     if (goalId && prepared.length !== 1) return res.status(422).json({ prediction, message: "Chỉ có thể gắn một giao dịch vào mục tiêu tại một thời điểm." });
@@ -450,7 +543,7 @@ copilot.post("/transactions/record", async (req, res) => {
     const range = rawDate ? resolveCalendarRange(h, rawDate) : undefined;
     if (!range) return res.status(422).json({ prediction, message: "Cần một khoảng ngày rõ ràng để thống kê." });
     const categories: Record<string, { total: number; count: number }> = {};
-    for (const entry of h.entries.filter(e => !e.scheduled && e.day >= range.from && e.day <= range.to)) {
+    for (const entry of h.entries.filter(e => isExpense(e) && !e.scheduled && e.day >= range.from && e.day <= range.to)) {
       const bucket = categories[entry.category] ||= { total: 0, count: 0 };
       bucket.total += entry.amount; bucket.count++;
     }
@@ -465,6 +558,7 @@ copilot.post("/transactions/record", async (req, res) => {
     const transaction = matches[0];
     const index = h.entries.findIndex(e => e.id === transaction.id);
     detachTransactionSideEffects(h, transaction);
+    removeTransactionBalanceEffect(h, transaction);
     h.entries.splice(index, 1);
     if (h.plan && h.plan.status === "planned") h.adaptation = adaptPlan(h) || undefined;
     return persistMutation(h, previous, res, { prediction, deleted: transactionSummary(h, transaction) });
@@ -484,10 +578,13 @@ copilot.post("/transactions/record", async (req, res) => {
     if (rawDate && (nextDay === undefined || nextDay > h.clock || nextDay < h.clock - 90)) return res.status(422).json({ prediction, message: "Ngày cập nhật nằm ngoài lịch giao dịch hỗ trợ." });
     if (transaction.goalId && nextAmount !== undefined && h.plan?.purchase.amount !== nextAmount) return res.status(422).json({ prediction, message: "Giao dịch đã hoàn tất mục tiêu. Hãy xóa liên kết mục tiêu trước khi đổi số tiền." });
     const previous = h.revision;
-    if (nextAmount !== undefined) transaction.amount = nextAmount;
-    if (nextDescription) transaction.description = nextDescription.slice(0, 160);
-    if (nextDay !== undefined) transaction.day = nextDay;
-    if (frame.category) transaction.category = String(frame.category).slice(0, 50);
+    const changes: Partial<Pick<Transaction, "amount" | "description" | "category" | "day">> = {};
+    if (nextAmount !== undefined) changes.amount = nextAmount;
+    if (nextDescription) changes.description = nextDescription.slice(0, 160);
+    if (nextDay !== undefined) changes.day = nextDay;
+    if (frame.category && knownCategories.has(frame.category)) changes.category = String(frame.category).slice(0, 50);
+    if (changes.description && !changes.category) changes.category = inferCategory(changes.description);
+    updateTransaction(h, transaction, changes);
     if (h.plan && h.plan.status === "planned") h.adaptation = adaptPlan(h) || undefined;
     return persistMutation(h, previous, res, { prediction, updated: transactionSummary(h, transaction) });
   }
@@ -500,7 +597,8 @@ copilot.post("/transactions/manual", async (req, res) => {
   const { amount, description, category, goalId } = req.body;
   if (!validateAmount(amount) || typeof description !== "string" || description.trim().length < 2 || description.length > 160) return res.sendStatus(400);
   const previous = h.revision;
-  const entry: Transaction = { id: randomBytes(8).toString("hex"), day: h.clock, amount, category: typeof category === "string" ? category.slice(0, 50) : "Chi tiêu", description: description.trim() };
+  const safeCategory = typeof category === "string" && knownCategories.has(category) ? category : inferCategory(description.trim());
+  const entry: Transaction = { id: randomBytes(8).toString("hex"), day: h.clock, amount, category: safeCategory, description: description.trim(), kind: "expense", spendClass: expenseClassification(description.trim(), safeCategory), reflectedInOpeningBalance: false, balanceEffect: -amount };
   const resolvedGoalId = goalId || autoGoalMatch(h, entry);
   if (resolvedGoalId) {
     try { attachTransactionToGoal(h, entry, String(resolvedGoalId)); }
@@ -516,7 +614,7 @@ copilot.get("/transactions", (_req, res) => {
 copilot.get("/statistics", (_req, res) => {
   const h: Session = res.locals.h;
   const categories: Record<string, number> = {};
-  for (const e of h.entries.filter(e => !e.scheduled && e.day >= h.clock - 30)) categories[e.category] = (categories[e.category] || 0) + e.amount;
+  for (const e of h.entries.filter(e => isExpense(e) && !e.scheduled && e.day >= h.clock - 30)) categories[e.category] = (categories[e.category] || 0) + e.amount;
   res.json({ days: 30, categories, total: Object.values(categories).reduce((a, b) => a + b, 0) });
 });
 copilot.put("/transactions/:id", async (req, res) => {
@@ -534,9 +632,12 @@ copilot.put("/transactions/:id", async (req, res) => {
       catch (error) { return res.status(422).json({ error: error instanceof Error ? error.message : "Cannot link to goal" }); }
     }
   }
-  if (req.body.amount !== undefined) e.amount = req.body.amount;
-  if (req.body.description !== undefined && typeof req.body.description === "string") e.description = req.body.description.slice(0, 160);
-  if (req.body.category !== undefined && typeof req.body.category === "string") e.category = req.body.category.slice(0, 50);
+  const changes: Partial<Pick<Transaction, "amount" | "description" | "category">> = {};
+  if (req.body.amount !== undefined) changes.amount = req.body.amount;
+  if (req.body.description !== undefined && typeof req.body.description === "string") changes.description = req.body.description.slice(0, 160);
+  if (req.body.category !== undefined && typeof req.body.category === "string" && knownCategories.has(req.body.category)) changes.category = req.body.category.slice(0, 50);
+  if (changes.description && !changes.category) changes.category = inferCategory(changes.description);
+  updateTransaction(h, e, changes);
   h.revision++;
   if (h.plan && h.plan.status === "planned") h.adaptation = adaptPlan(h) || undefined;
   if (!await put(h, previous)) return res.sendStatus(409);
@@ -550,6 +651,7 @@ copilot.delete("/transactions/:id", async (req, res) => {
   const previous = h.revision;
   const [entry] = h.entries.splice(index, 1);
   detachTransactionSideEffects(h, entry);
+  removeTransactionBalanceEffect(h, entry);
   h.revision++;
   if (h.plan && h.plan.status === "planned") h.adaptation = adaptPlan(h) || undefined;
   if (!await put(h, previous)) return res.sendStatus(409);

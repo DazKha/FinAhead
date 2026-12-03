@@ -1,0 +1,60 @@
+{
+  "capturedAt": "2026-12-03T12:21:27.468Z",
+  "environment": "local real Chromium, isolated file-backed session store, live DeepSeek and VSLIM",
+  "rounds": [
+    {
+      "label": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "syntheticPersonaLoaded": true,
+      "purchaseCardRendered": true,
+      "planConfirmed": true,
+      "vslimPredictions": [
+        65000,
+        55000,
+        100000
+      ],
+      "adaptationConfirmed": true,
+      "reloadPreservedPlan": true,
+      "reloadPreservedTransactions": true,
+      "rolling90DayCountAfterAdvance": 333,
+      "reloadPreservedConversationCards": true,
+      "layout": {
+        "width": 1440,
+        "scrollWidth": 1440
+      },
+      "pageErrors": []
+    },
+    {
+      "label": "mobile-390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "syntheticPersonaLoaded": true,
+      "purchaseCardRendered": true,
+      "planConfirmed": true,
+      "vslimPredictions": [
+        65000,
+        55000,
+        100000
+      ],
+      "adaptationConfirmed": true,
+      "reloadPreservedPlan": true,
+      "reloadPreservedTransactions": true,
+      "rolling90DayCountAfterAdvance": 333,
+      "reloadPreservedConversationCards": true,
+      "layout": {
+        "width": 390,
+        "scrollWidth": 390
+      },
+      "pageErrors": []
+    }
+  ],
+  "isolation": {
+    "freshBalance": "3.397.000 ₫",
+    "noPlan": true
+  }
+}
