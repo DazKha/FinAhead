@@ -1,0 +1,73 @@
+[
+  {
+    "id": 1,
+    "utterance": "Hôm nay ăn bún bò hết 50k.",
+    "expected_intents": [
+      "add_expense"
+    ]
+  },
+  {
+    "id": 2,
+    "utterance": "Hôm qua đổ xăng 100k.",
+    "expected_intents": [
+      "add_expense"
+    ]
+  },
+  {
+    "id": 3,
+    "utterance": "Sửa tiền điện tháng này thành 800k.",
+    "expected_intents": [
+      "update_expense"
+    ]
+  },
+  {
+    "id": 4,
+    "utterance": "Xóa khoản trà sữa 35k hôm qua.",
+    "expected_intents": [
+      "delete_expense"
+    ]
+  },
+  {
+    "id": 5,
+    "utterance": "Thống kê chi phí ăn uống tuần trước.",
+    "expected_intents": [
+      "stat_expense"
+    ]
+  },
+  {
+    "id": 6,
+    "utterance": "Hôm nay ăn trưa 45k, uống cà phê 35k, đổ xăng 20k.",
+    "expected_intents": [
+      "add_expense"
+    ]
+  },
+  {
+    "id": 7,
+    "utterance": "Thêm tiền ăn sáng 30k và sửa tiền điện thành 500k.",
+    "expected_intents": [
+      "add_expense",
+      "update_expense"
+    ]
+  },
+  {
+    "id": 8,
+    "utterance": "Hôm nay mua đồ hết 1 triệu rưỡi.",
+    "expected_intents": [
+      "add_expense"
+    ]
+  },
+  {
+    "id": 9,
+    "utterance": "Hôm nay mình đi ăn.",
+    "expected_intents": [
+      "add_expense"
+    ]
+  },
+  {
+    "id": 10,
+    "utterance": "Nếu cuối tuần mua đôi giày 800k thì có đủ tiền không?",
+    "expected_intents": [
+      "none"
+    ]
+  }
+]
