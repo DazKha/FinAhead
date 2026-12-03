@@ -1,0 +1,143 @@
+{
+  "capturedAt": "2026-12-03T05:35:20.666Z",
+  "agent": [
+    {
+      "provider": "DeepSeek",
+      "model": "deepseek-v4-flash",
+      "providerCallSuccess": false,
+      "fallbackStatus": "degraded: missing DEEPSEEK_API_KEY",
+      "tokenUsage": null,
+      "latencyMs": 0,
+      "toolCalls": [
+        {
+          "name": "get_financial_context",
+          "arguments": {},
+          "output": {
+            "balance": 2500000,
+            "protectedReserve": 300000,
+            "spendingDays": 12,
+            "historyDays": 90
+          }
+        },
+        {
+          "name": "simulate_decision",
+          "arguments": {
+            "description": "đôi giày chạy bộ",
+            "amount": 800000,
+            "day": 3
+          },
+          "output": {
+            "amount": 800000,
+            "day": 3,
+            "baselineMinimum": 0,
+            "stressMinimum": -240000,
+            "alternatives": [
+              {
+                "description": "Chọn phương án tiết kiệm hơn",
+                "amount": 560000,
+                "day": 3,
+                "baselineMinimum": 240000,
+                "stressMinimum": 0,
+                "reserveViolation": true,
+                "shortfall": 0
+              },
+              {
+                "description": "Chờ sau kỳ nhận thu nhập",
+                "amount": 800000,
+                "day": 12,
+                "baselineMinimum": 800000,
+                "stressMinimum": 560000,
+                "reserveViolation": false,
+                "shortfall": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "DeepSeek",
+      "model": "deepseek-v4-flash",
+      "providerCallSuccess": false,
+      "fallbackStatus": "degraded: missing DEEPSEEK_API_KEY",
+      "tokenUsage": null,
+      "latencyMs": 0,
+      "toolCalls": [
+        {
+          "name": "propose_plan",
+          "arguments": {
+            "scenarioId": "yfak0zqs"
+          },
+          "output": {
+            "dailyAllowance": 50000,
+            "remainingDays": 12,
+            "feasible": true
+          }
+        }
+      ]
+    }
+  ],
+  "vslim": {
+    "endpoint": "https://dazkha-phobert-multi-intent-classifier.hf.space/parse",
+    "predictions": [
+      {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "phở",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "50 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      },
+      {
+        "intents": [
+          "add_expense"
+        ],
+        "entities": [
+          {
+            "key": "target_date",
+            "text": "Hôm nay",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_description",
+            "text": "cà phê",
+            "intent": "add_expense"
+          },
+          {
+            "key": "target_price",
+            "text": "50 nghìn",
+            "intent": "add_expense"
+          }
+        ]
+      }
+    ]
+  },
+  "journey": {
+    "browser": "Chromium",
+    "desktopWidth": 1440,
+    "mobileWidth": 390,
+    "mobileHorizontalOverflow": false,
+    "baselineSafeToSpend": 500000,
+    "stressSafeToSpend": 260000,
+    "purchaseBaselineMinimum": 0,
+    "purchaseStressMinimum": -240000,
+    "planDailyAllowance": 50000,
+    "adaptedDailyAllowance": 45454,
+    "adaptedDays": 11,
+    "persistedAfterReload": true
+  }
+}
