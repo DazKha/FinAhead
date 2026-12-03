@@ -15,8 +15,8 @@
 @media(max-width:700px){.transaction-month-summary{grid-template-columns:1fr 1fr;padding:13px;gap:12px}.transaction-month-summary>div{min-width:0}.transaction-month-summary>div+div{border-left:0;padding-left:0}.transaction-month-summary>div:first-child{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:9px}.transaction-month-summary b{font-size:11px}.transaction-month-summary small{font-size:8px}.vslim-panel{padding:13px}.vslim-heading h2{font-size:14px}.vslim-heading small{max-width:230px}.vslim-conversation{height:min(38dvh,320px);min-height:210px;padding:9px}.vslim-composer{grid-template-columns:minmax(0,1fr) 37px}.vslim-welcome{padding:12px 2px}.vslim-examples button{font-size:8px}.assistant-toggle{padding:8px;font-size:8px}.vslim-card{padding:9px}.tx-search{margin-top:10px}.transaction-layout .tx-list{order:2}.transaction-layout .vslim-panel{order:1}}
 
 /* Keep the ledger contained and make its rows scroll independently. */
-.transaction-layout{align-items:stretch;min-width:0}
-.tx-list{display:flex;flex-direction:column;min-width:0;min-height:360px;height:min(680px,calc(100dvh - 260px));overflow:hidden}
+.transaction-layout{align-items:start;min-width:0}
+.tx-list{display:flex;flex-direction:column;min-width:0;min-height:0;height:auto;max-height:none;overflow:hidden}
 .tx-list>.panel-heading,.tx-list>.tx-search,.tx-list>.tx-filters{flex:none}
 .tx-entries{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding-right:5px}
 .tx-entries::-webkit-scrollbar{width:6px}
@@ -34,6 +34,6 @@
   .tx-actions button{padding:5px 6px}
 }
 @media(min-width:701px){
-  .transaction-layout{align-items:stretch}
-  .transaction-layout>.tx-list{height:auto;min-height:0;max-height:none;align-self:stretch}
+  .transaction-layout{align-items:start}
+  .transaction-layout>.tx-list{min-height:0;max-height:none;align-self:start}
 }
