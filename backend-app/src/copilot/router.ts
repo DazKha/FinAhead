@@ -42,8 +42,11 @@ async function localWrite(data: Record<string, Session>) {
 let localPutQueue: Promise<unknown> = Promise.resolve();
 const useMongo = !!process.env.MONGODB_ENDPOINT;
 function collection() {
+  return getDatabase().collection<Session>("Sessions");
+}
+function getDatabase() {
   client ??= new MongoClient(process.env.MONGODB_ENDPOINT!, { serverSelectionTimeoutMS: 4000 });
-  return client.db(process.env.FINAHEAD_DB_NAME || "FinAheadDemo").collection<Session>("Sessions");
+  return client.db(process.env.FINAHEAD_DB_NAME || "FinAheadDemo");
 }
 async function ensureSessionExpiryIndex() {
   if (!useMongo) return;
@@ -210,7 +213,7 @@ copilot.get("/health", async (_req, res) => {
     const isolated = /^(FinAheadDemo|FinAheadTest|FinAheadResearch)/.test(dbName);
     try {
       await ensureSessionExpiryIndex();
-      await collection().db.command({ ping: 1 });
+      await getDatabase().command({ ping: 1 });
       database = { connected: true, kind: "mongodb", isolated, name: dbName };
     } catch {
       database = { connected: false, kind: "mongodb", isolated, name: dbName };
